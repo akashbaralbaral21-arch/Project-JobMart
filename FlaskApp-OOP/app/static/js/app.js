@@ -1,23 +1,13 @@
 /**
- * Jobmart Nepal vanilla JS API integration & client state controller:
+ * Jobmart Nepal Design System & API State Controller:
  * - Light/dark theme state (localStorage)
  * - Active navigation highlighting & mobile navigation drawer
- * - Accessible confirmation modal (Escape & backdrop dismiss)
- * - Live toast notifications stack
- * - Auth form password reveal & client validation hints (Stories 1, 3, 4, 6)
+ * - Accessible Modal, Drawer, Dropdown & Tabs controllers
+ * - Sortable data tables & bulk-action selection bar
+ * - Inline form field validation & password visibility toggle (Stories 1, 3, 4, 6)
  * - CV & CSV upload pre-flight validation (Stories 13, 28)
- * - Expandable circular match score breakdowns (Stories 12, 21, 23, 24, 27)
- * - Async API calls with X-CSRF-Token & instant DOM state updates:
- *     * Save/unsave job (/api/jobs/<id>/save)
- *     * Seeker profile save (/api/seeker/profile)
- *     * Seeker skill add/remove (/api/seeker/skills, DELETE /api/seeker/skills/<id>)
- *     * Quick-add missing skill from guidance (/api/seeker/skills)
- *     * Job application submit (/api/jobs/<id>/apply)
- *     * Notifications mark read & read-all (/api/notifications/<id>/read, /api/notifications/read-all)
- *     * Employer job status toggle (/api/employer/jobs/<id>/status)
- *     * Employer applicant status update (/api/employer/applications/<id>/status)
- *     * Admin user activate/deactivate (/api/admin/users/<id>/toggle)
- *     * Admin job moderation toggle (/api/admin/jobs/<id>/moderate)
+ * - Skeleton loading state helpers & expandable match score breakdowns
+ * - Async API calls with X-CSRF-Token & instant DOM state updates
  */
 
 (function () {
@@ -55,7 +45,6 @@
     });
   }
 
-  // Toast helper for live API state updates
   function showToast(kind, message) {
     const stack = document.getElementById("live-toast-stack");
     if (!stack || !message) return;
@@ -72,7 +61,7 @@
     const closeBtn = document.createElement("button");
     closeBtn.type = "button";
     closeBtn.className = "btn btn-ghost btn-sm";
-    closeBtn.textContent = "Close";
+    closeBtn.textContent = "Dismiss";
     closeBtn.setAttribute("aria-label", "Dismiss message");
     closeBtn.addEventListener("click", function () {
       el.remove();
@@ -130,6 +119,112 @@
     });
   }
 
+  // Reusable Dropdown menus
+  document.querySelectorAll("[data-dropdown-toggle]").forEach(function (btn) {
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      const id = btn.getAttribute("data-dropdown-toggle");
+      const menu = document.getElementById(id);
+      if (!menu) return;
+      const open = menu.hasAttribute("hidden");
+      document.querySelectorAll(".dropdown-menu").forEach(function (m) {
+        m.setAttribute("hidden", "");
+      });
+      if (open) menu.removeAttribute("hidden");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  });
+  document.addEventListener("click", function () {
+    document.querySelectorAll(".dropdown-menu").forEach(function (m) {
+      m.setAttribute("hidden", "");
+    });
+  });
+
+  // Reusable Drawer controller
+  document.querySelectorAll("[data-drawer-open]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const drawer = document.getElementById(btn.getAttribute("data-drawer-open"));
+      if (!drawer) return;
+      drawer.removeAttribute("hidden");
+      const firstFocus = drawer.querySelector("button, a, input, select");
+      if (firstFocus) firstFocus.focus();
+    });
+  });
+  document.querySelectorAll("[data-drawer-close]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const drawer = btn.closest(".drawer-backdrop");
+      if (drawer) drawer.setAttribute("hidden", "");
+    });
+  });
+
+  // Reusable Tabs controller
+  document.querySelectorAll("[data-tab-group]").forEach(function (group) {
+    const tabs = group.querySelectorAll("[data-tab-target]");
+    tabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        const target = tab.getAttribute("data-tab-target");
+        tabs.forEach(function (t) {
+          const active = t === tab;
+          t.setAttribute("aria-selected", active ? "true" : "false");
+          t.classList.toggle("is-active", active);
+          const panel = document.getElementById(t.getAttribute("data-tab-target"));
+          if (panel) {
+            if (active) panel.removeAttribute("hidden");
+            else panel.setAttribute("hidden", "");
+          }
+        });
+      });
+    });
+  });
+
+  // Reusable Sortable Table columns + Bulk Selection Bar
+  document.querySelectorAll("table[data-sortable-table]").forEach(function (table) {
+    table.querySelectorAll("th button.sort-header").forEach(function (btn, colIdx) {
+      let asc = true;
+      btn.addEventListener("click", function () {
+        const tbody = table.querySelector("tbody");
+        if (!tbody) return;
+        const rows = Array.from(tbody.querySelectorAll("tr"));
+        rows.sort(function (a, b) {
+          const av = (a.children[colIdx]?.textContent || "").trim();
+          const bv = (b.children[colIdx]?.textContent || "").trim();
+          const an = Number(av.replace(/[^0-9.-]/g, ""));
+          const bn = Number(bv.replace(/[^0-9.-]/g, ""));
+          if (!Number.isNaN(an) && !Number.isNaN(bn) && av !== "" && bv !== "") {
+            return asc ? an - bn : bn - an;
+          }
+          return asc ? av.localeCompare(bv) : bv.localeCompare(av);
+        });
+        asc = !asc;
+        rows.forEach(function (r) {
+          tbody.appendChild(r);
+        });
+      });
+    });
+
+    const selectAll = table.querySelector("[data-bulk-all]");
+    const bulkBar = document.querySelector('[data-bulk-bar="' + table.id + '"]');
+    function syncBulk() {
+      if (!bulkBar) return;
+      const checked = table.querySelectorAll("[data-bulk-row]:checked").length;
+      const countEl = bulkBar.querySelector("[data-bulk-count]");
+      if (countEl) countEl.textContent = String(checked);
+      if (checked > 0) bulkBar.removeAttribute("hidden");
+      else bulkBar.setAttribute("hidden", "");
+    }
+    if (selectAll) {
+      selectAll.addEventListener("change", function () {
+        table.querySelectorAll("[data-bulk-row]").forEach(function (cb) {
+          cb.checked = selectAll.checked;
+        });
+        syncBulk();
+      });
+    }
+    table.querySelectorAll("[data-bulk-row]").forEach(function (cb) {
+      cb.addEventListener("change", syncBulk);
+    });
+  });
+
   // Dismiss existing server-flashed toasts
   document.querySelectorAll("[data-dismiss-toast]").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -138,7 +233,7 @@
     });
   });
 
-  // Stories 1, 3, 4, 6: Progressive password visibility toggle
+  // Stories 1, 3, 4, 6: Password visibility toggle & inline field validation
   document.querySelectorAll('input[type="password"]').forEach(function (input) {
     if (input.parentElement && !input.parentElement.classList.contains("input-row")) {
       const wrapper = document.createElement("div");
@@ -161,6 +256,28 @@
     }
   });
 
+  document.querySelectorAll("form").forEach(function (form) {
+    form.querySelectorAll("input[required], select[required], textarea[required]").forEach(function (el) {
+      el.addEventListener("blur", function () {
+        const group = el.closest(".form-group");
+        if (!group) return;
+        let err = group.querySelector(".field-error");
+        if (!el.checkValidity()) {
+          el.classList.add("is-invalid");
+          if (!err) {
+            err = document.createElement("div");
+            err.className = "field-error";
+            group.appendChild(err);
+          }
+          err.textContent = el.validationMessage || "Enter a valid value.";
+        } else {
+          el.classList.remove("is-invalid");
+          if (err) err.remove();
+        }
+      });
+    });
+  });
+
   // Expandable circular match score breakdowns (Stories 12, 21, 24, 27)
   document.querySelectorAll("[data-match-toggle]").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -168,11 +285,8 @@
       const panel = document.getElementById(targetId);
       if (!panel) return;
       const willOpen = panel.hasAttribute("hidden");
-      if (willOpen) {
-        panel.removeAttribute("hidden");
-      } else {
-        panel.setAttribute("hidden", "");
-      }
+      if (willOpen) panel.removeAttribute("hidden");
+      else panel.setAttribute("hidden", "");
       btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
     });
   });
@@ -185,24 +299,24 @@
       if (!file) return;
       const ext = file.name.split(".").pop().toLowerCase();
       if (["pdf", "docx", "txt"].indexOf(ext) === -1) {
-        showToast("error", "Unsupported file type. Please upload PDF, DOCX, or TXT.");
+        showToast("error", "Unsupported file format. Upload a PDF, DOCX, or TXT file.");
         cvInput.value = "";
         return;
       }
       if (file.size > 2 * 1024 * 1024) {
-        showToast("error", "CV exceeds the 2 MB limit. Please upload a smaller file.");
+        showToast("error", "File exceeds the 2 MB limit. Choose a smaller CV file.");
         cvInput.value = "";
         return;
       }
-      showToast("success", "Ready to upload: " + file.name);
+      showToast("success", "Selected CV: " + file.name);
     });
   }
 
-  // Stories 17, 18, 19, 23: Job discovery filter & mode state feedback
-  const filterForm = document.querySelector('form[action*="/jobs"] select[name="sort"]');
-  if (filterForm) {
-    filterForm.addEventListener("change", function () {
-      const form = filterForm.closest("form");
+  // Stories 17, 18, 19, 23: Job discovery sort auto-submit
+  const sortSelect = document.querySelector('form[action*="/jobs"] select[name="sort"]');
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      const form = sortSelect.closest("form");
       if (form) form.submit();
     });
   }
@@ -215,7 +329,7 @@
       const file = csvInput.files && csvInput.files[0];
       if (!file) return;
       if (!file.name.toLowerCase().endsWith(".csv")) {
-        showToast("error", "Please select a .csv file.");
+        showToast("error", "Select a valid .csv file.");
         csvInput.value = "";
         return;
       }
@@ -234,7 +348,7 @@
         if (resp.ok) {
           btn.textContent = resp.data.saved ? "Saved" : "Save job";
           btn.setAttribute("aria-pressed", resp.data.saved ? "true" : "false");
-          showToast("success", resp.data.saved ? "Saved job for later." : "Removed job from saved list.");
+          showToast("success", resp.data.saved ? "Saved job to your list." : "Removed job from saved list.");
         }
       } catch (_err) {
         const form = btn.closest("form");
@@ -254,7 +368,7 @@
       const origText = submitBtn ? submitBtn.textContent : "";
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = "Saving...";
+        submitBtn.textContent = "Saving changes...";
       }
       const fd = new FormData(profileForm);
       const payload = {
@@ -268,7 +382,7 @@
       };
       try {
         const resp = await apiJson("/api/seeker/profile", "POST", payload);
-        showToast(resp.ok ? "success" : "error", resp.data.message || "Profile updated.");
+        showToast(resp.ok ? "success" : "error", resp.data.message || "Profile changes saved.");
       } catch (_err) {
         profileForm.submit();
       } finally {
@@ -291,7 +405,7 @@
       empty.id = "skills-empty-state";
       empty.className = "empty-state";
       empty.style.width = "100%";
-      empty.textContent = "No skills added yet. Add at least 3 skills to see personalized job matches.";
+      empty.textContent = "No skills added yet. Add at least 3 skills to generate personalized job match scores.";
       container.appendChild(empty);
       return;
     }
@@ -334,7 +448,7 @@
         renderSkillChips(resp.data.skills || []);
         showToast("success", resp.data.message || "Skill removed.");
       } else {
-        showToast("error", resp.data.message || "Could not remove skill.");
+        showToast("error", resp.data.message || "Failed to remove skill. Retry.");
       }
     } catch (_err) {
       const form = btn.closest("form");
@@ -356,7 +470,7 @@
       const origText = submitBtn ? submitBtn.textContent : "";
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = "Adding...";
+        submitBtn.textContent = "Adding skill...";
       }
       try {
         const resp = await apiJson("/api/seeker/skills", "POST", {
@@ -368,7 +482,7 @@
           if (input) input.value = "";
           showToast("success", resp.data.message || "Skill added.");
         } else {
-          showToast("error", resp.data.message || "Could not add skill.");
+          showToast("error", resp.data.message || "Enter a non-duplicate skill name.");
         }
       } catch (_err) {
         skillForm.submit();
@@ -394,9 +508,9 @@
         const resp = await apiJson("/api/seeker/skills", "POST", { skill_name: name, level });
         if (resp.ok) {
           if (btn) btn.textContent = "Added";
-          showToast("success", resp.data.message || "Added to your profile.");
+          showToast("success", resp.data.message || "Added skill to your profile.");
         } else {
-          showToast("warning", resp.data.message || "Already on profile.");
+          showToast("warning", resp.data.message || "Skill already exists on your profile.");
           if (btn) btn.disabled = false;
         }
       } catch (_err) {
@@ -415,7 +529,7 @@
       const note = applyForm.querySelector('textarea[name="cover_note"]')?.value || "";
       if (btn) {
         btn.disabled = true;
-        btn.textContent = "Submitting...";
+        btn.textContent = "Submitting application...";
       }
       try {
         const resp = await apiJson("/api/jobs/" + encodeURIComponent(jobId) + "/apply", "POST", {
@@ -425,14 +539,14 @@
           const wrapper = document.getElementById("apply-section-" + jobId);
           if (wrapper) {
             wrapper.innerHTML =
-              '<div class="toast toast-success" style="margin-top:1rem;"><span>Application submitted. Current status: <strong>Applied</strong></span><a href="/seeker/applications" class="btn btn-secondary btn-sm">View Timeline</a></div>';
+              '<div class="state-banner state-banner--success" style="margin-top:16px;"><span>Application submitted. Current status: <strong>Applied</strong></span><a href="/seeker/applications" class="btn btn-secondary btn-sm">View timeline</a></div>';
           }
           showToast("success", resp.data.message || "Application submitted.");
         } else {
-          showToast("error", resp.data.message || "Application failed.");
+          showToast("error", resp.data.message || "Application could not be saved. Check your profile and retry.");
           if (btn) {
             btn.disabled = false;
-            btn.textContent = "Submit Application";
+            btn.textContent = "Submit application";
           }
         }
       } catch (_err) {
@@ -512,7 +626,7 @@
         if (btn) btn.textContent = nextStatus === "open" ? "Close" : "Reopen";
         showToast("success", resp.data.message || "Job status updated.");
       } else {
-        showToast("error", resp.data.message || "Update failed.");
+        showToast("error", resp.data.message || "Status update failed. Retry.");
       }
     });
   });
@@ -536,7 +650,7 @@
         if (badge) badge.textContent = "Current: " + nextStatus;
         showToast("success", resp.data.message || "Application status updated.");
       } else {
-        showToast("error", resp.data.message || "Could not update status.");
+        showToast("error", resp.data.message || "Could not update status. Retry.");
       }
     });
   });
@@ -569,7 +683,7 @@
         }
         showToast("success", resp.data.message || "User status updated.");
       } else {
-        showToast("error", resp.data.message || "Action failed.");
+        showToast("error", resp.data.message || "Action failed. Retry.");
       }
     });
   });
@@ -583,7 +697,7 @@
       const origText = submitBtn ? submitBtn.textContent : "";
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = "Saving...";
+        submitBtn.textContent = "Saving changes...";
       }
       const fd = new FormData(companyForm);
       const payload = {
@@ -594,7 +708,7 @@
       };
       try {
         const resp = await apiJson("/api/employer/company", "POST", payload);
-        showToast(resp.ok ? "success" : "error", resp.data.message || "Company saved.");
+        showToast(resp.ok ? "success" : "error", resp.data.message || "Company profile saved.");
       } catch (_err) {
         companyForm.submit();
       } finally {
@@ -633,13 +747,13 @@
         }
         if (statusInput) statusInput.value = nextStatus === "removed" ? "open" : "removed";
         if (btn) {
-          btn.textContent = nextStatus === "removed" ? "Restore Open" : "Remove Job";
+          btn.textContent = nextStatus === "removed" ? "Restore open" : "Remove job";
           btn.className = "btn btn-sm " + (nextStatus === "removed" ? "btn-secondary" : "btn-danger");
         }
         if (reasonInput) reasonInput.value = "";
         showToast("success", resp.data.message || "Moderation action logged.");
       } else {
-        showToast("error", resp.data.message || "Moderation failed.");
+        showToast("error", resp.data.message || "Moderation failed. Retry.");
       }
     });
   });
@@ -687,7 +801,7 @@
       event.preventDefault();
       pendingForm = form;
       if (modal && modalMsg) {
-        modalMsg.textContent = form.getAttribute("data-confirm") || "Are you sure?";
+        modalMsg.textContent = form.getAttribute("data-confirm") || "Confirm this action.";
         modal.removeAttribute("hidden");
         if (modalProceed) modalProceed.focus();
       }
@@ -700,8 +814,11 @@
       if (event.target === modal) closeModal();
     });
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && !modal.hasAttribute("hidden")) {
-        closeModal();
+      if (event.key === "Escape") {
+        if (!modal.hasAttribute("hidden")) closeModal();
+        document.querySelectorAll(".drawer-backdrop:not([hidden])").forEach(function (d) {
+          d.setAttribute("hidden", "");
+        });
       }
     });
   }

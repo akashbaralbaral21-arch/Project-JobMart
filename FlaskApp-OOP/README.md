@@ -20,7 +20,7 @@ Explainable two-way job and candidate matching platform built with **Python Flas
   - `explain.py` (Unified `0..100` scoring + `matched`/`partial`/`missing` explanations + Story 25 skill guidance)
   - `evaluate.py` (Team evaluation pairs CSV importer + `Precision@K`, `NDCG@K`, and ablation runner — zero fabricated data)
 - `app/models/`, `app/controllers/`, `app/routes/` — MVC layers & 6 OOP Blueprint router classes (`AuthRouter`, `ProfileRouter`, `JobRouter`, `ApplicationRouter`, `MatchingRouter`, `AdminRouter`).
-- `app/templates/`, `app/static/css/styles.css`, `app/static/js/app.js` — Responsive Jinja2 UI (360px+, light & dark mode, circular match score breakdown rings, application timelines, async CSRF handlers).
+- `app/templates/`, `app/static/css/tokens.css`, `app/static/css/styles.css`, `app/static/js/app.js` — Responsive Jinja2 UI (375px+, light & dark mode, design tokens, reusable SaaS component library, circular match score breakdown rings, application timelines, async CSRF handlers).
 - `tests/` & `features/` — `pytest` unit/integration tests and `behave` BDD feature scenarios covering Stories 1–30.
 
 ### Folder Structure (`FlaskApp-OOP/`)
@@ -70,7 +70,8 @@ FlaskApp-OOP/
 │   │   └── profile_routes.py
 │   ├── static/
 │   │   ├── css/
-│   │   │   └── styles.css
+│   │   │   ├── styles.css
+│   │   │   └── tokens.css
 │   │   └── js/
 │   │       └── app.js
 │   └── templates/

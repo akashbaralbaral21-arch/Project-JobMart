@@ -21,16 +21,16 @@
       </a>
 
       <nav id="primary-nav" class="nav-links" aria-label="Primary navigation">
-        <a href="{{ url_for('jobs.list_jobs') }}" class="nav-link">Browse Jobs</a>
+        <a href="{{ url_for('jobs.list_jobs') }}" class="nav-link">Browse jobs</a>
         {% if current_user %}
           {% if current_user.role == 'seeker' %}
-            <a href="{{ url_for('profile.seeker_profile') }}" class="nav-link">My Profile</a>
+            <a href="{{ url_for('profile.seeker_profile') }}" class="nav-link">Profile</a>
             <a href="{{ url_for('applications.seeker_applications') }}" class="nav-link">Applications</a>
-            <a href="{{ url_for('matching.skill_guidance') }}" class="nav-link">Skill Guidance</a>
+            <a href="{{ url_for('matching.skill_guidance') }}" class="nav-link">Skill guidance</a>
             <a href="{{ url_for('jobs.saved_jobs') }}" class="nav-link">Saved</a>
           {% elif current_user.role == 'employer' %}
-            <a href="{{ url_for('jobs.employer_dashboard') }}" class="nav-link">Employer Hub</a>
-            <a href="{{ url_for('jobs.create_job') }}" class="nav-link">Post Job</a>
+            <a href="{{ url_for('jobs.employer_dashboard') }}" class="nav-link">Employer hub</a>
+            <a href="{{ url_for('jobs.create_job') }}" class="nav-link">Publish job</a>
             <a href="{{ url_for('profile.employer_company') }}" class="nav-link">Company</a>
           {% elif current_user.role == 'admin' %}
             <a href="{{ url_for('admin.users') }}" class="nav-link">Users</a>
@@ -46,14 +46,22 @@
       <div class="header-actions">
         <button id="theme-toggle" type="button" class="btn btn-ghost btn-sm" aria-pressed="false">Dark mode</button>
         {% if current_user %}
-          <a href="{{ url_for('auth.change_password') }}" class="btn btn-secondary btn-sm">Account</a>
-          <form method="post" action="{{ url_for('auth.logout') }}">
-            <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
-            <button type="submit" class="btn btn-ghost btn-sm">Sign out</button>
-          </form>
+          <div class="dropdown">
+            <button type="button" class="btn btn-secondary btn-sm" data-dropdown-toggle="user-menu" aria-expanded="false">
+              <span class="avatar avatar-sm">{{ (current_user.name or current_user.email or 'U')[:2]|upper }}</span>
+              <span>{{ current_user.name or 'Account' }}</span>
+            </button>
+            <div id="user-menu" class="dropdown-menu" hidden>
+              <a href="{{ url_for('auth.change_password') }}" class="dropdown-item">Security settings</a>
+              <form method="post" action="{{ url_for('auth.logout') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="dropdown-item">Sign out</button>
+              </form>
+            </div>
+          </div>
         {% else %}
-          <a href="{{ url_for('auth.login') }}" class="btn btn-secondary btn-sm">Log in</a>
-          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Register</a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-secondary btn-sm">Sign in</a>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Create account</a>
         {% endif %}
         <button id="mobile-menu-toggle" type="button" class="btn btn-secondary btn-sm mobile-menu-btn" aria-expanded="false" aria-controls="primary-nav">Menu</button>
       </div>
@@ -62,6 +70,7 @@
 
   <main id="main-content">
     <div class="container">
+      {% block breadcrumbs %}{% endblock %}
       <div id="live-toast-stack" class="toast-stack" role="status" aria-live="polite">
         {% with messages = get_flashed_messages(with_categories=true) %}
           {% if messages %}
@@ -69,7 +78,7 @@
               {% set cls = 'toast-success' if category == 'success' else ('toast-warning' if category == 'warning' else 'toast-error') %}
               <div class="toast {{ cls }}">
                 <span>{{ message }}</span>
-                <button type="button" class="btn btn-ghost btn-sm" data-dismiss-toast aria-label="Dismiss message">Close</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-dismiss-toast aria-label="Dismiss message">Dismiss</button>
               </div>
             {% endfor %}
           {% endif %}
@@ -82,17 +91,17 @@
 
   <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" hidden>
     <div class="modal-dialog">
-      <h2 id="confirm-modal-title" style="margin-top:0; font-size:1.15rem;">Confirm Action</h2>
-      <p id="confirm-modal-message" style="color:var(--text-muted); margin-bottom:1.25rem;">Please confirm.</p>
-      <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+      <h2 id="confirm-modal-title" style="margin-top:0; font-size:var(--text-lg);">Confirm action</h2>
+      <p id="confirm-modal-message" style="color:var(--text-secondary); margin-bottom:20px;">Confirm before continuing.</p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
         <button id="confirm-modal-cancel" type="button" class="btn btn-secondary">Cancel</button>
-        <button id="confirm-modal-proceed" type="button" class="btn btn-danger">Confirm</button>
+        <button id="confirm-modal-proceed" type="button" class="btn btn-danger">Delete item</button>
       </div>
     </div>
   </div>
 
   <footer class="site-footer">
-    <div class="container" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:1rem;">
+    <div class="container" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:16px;">
       <div><strong>{{ app_name }}</strong> — {{ app_tagline }} · ST4005CMD AI 40A Group 5</div>
       <div>Explainable 5-Dimension Matching · Skills · Experience · Education · Location · Preferences</div>
     </div>
