@@ -3,29 +3,93 @@
 
 {% block content %}
 <section class="hero">
-  <div class="container">
-    <span class="hero-eyebrow">Explainable Two-Way Tech Hiring in Nepal</span>
-    <h1 class="hero-title">Transparent matching for early-career CS & AI talent.</h1>
-    <p class="hero-subtitle">
-      Every match score breaks down exact, semantic, and ESCO/O*NET skill coverage alongside experience, education, location, and preferences — never a black box.
-    </p>
+  <div class="container hero-split">
+    <div style="display:flex; flex-direction:column; justify-content:center;">
+      <span class="hero-eyebrow">Explainable Two-Way Tech Hiring in Nepal · {{ app_tagline }}</span>
+      <h1 class="hero-title">Transparent matching for early-career CS and AI talent.</h1>
+      <p class="hero-subtitle">
+        Every match score breaks down exact, semantic, and ESCO/O*NET skill coverage alongside experience, education, location, and preferences — never a black box.
+      </p>
 
-    <form class="hero-search" method="get" action="{{ url_for('jobs.list_jobs') }}">
-      <div>
-        <label for="hero-q" class="sr-only">Job title, skill, or company</label>
-        <input id="hero-q" name="q" type="search" class="form-control" placeholder="Search role, skill (e.g. Python, React), or company...">
+      <form class="hero-search" method="get" action="{{ url_for('jobs.list_jobs') }}">
+        <div>
+          <label for="hero-q" class="sr-only">Job title, skill, or company</label>
+          <input id="hero-q" name="q" type="search" class="form-control" placeholder="Search role, skill (e.g. Python, React), or company...">
+        </div>
+        <div>
+          <label for="hero-loc" class="sr-only">Location</label>
+          <select id="hero-loc" name="location" class="form-control">
+            <option value="">All Nepal locations</option>
+            {% for loc in locations %}
+              <option value="{{ loc }}">{{ loc }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-amber">Search Jobs</button>
+      </form>
+    </div>
+
+    <div class="hero-showcase" aria-label="Explainable 5-dimension scoring model">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem;">
+        <div>
+          <div style="font-size:0.78rem; color:#fde68a; font-weight:600;">5-Dimension Explainable Model</div>
+          <h2 style="margin:0.2rem 0 0; font-size:1.15rem; color:#ffffff;">Transparent Weight Allocation</h2>
+        </div>
+        <span class="tabular" style="font-family:var(--font-display); font-size:1.5rem; font-weight:800; color:#34d399;">0–100</span>
       </div>
-      <div>
-        <label for="hero-loc" class="sr-only">Location</label>
-        <select id="hero-loc" name="location" class="form-control">
-          <option value="">All Nepal locations</option>
-          {% for loc in locations %}
-            <option value="{{ loc }}">{{ loc }}</option>
-          {% endfor %}
-        </select>
+
+      <div style="display:grid; gap:0.7rem; font-size:0.85rem;">
+        <div>
+          <div style="display:flex; justify-content:space-between;"><span>Skills (Exact + Semantic + ESCO/O*NET)</span><span class="tabular">40 pts</span></div>
+          <div class="hero-showcase-bar"><div class="hero-showcase-fill" style="width:100%;"></div></div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between;"><span>Experience Fit</span><span class="tabular">20 pts</span></div>
+          <div class="hero-showcase-bar"><div class="hero-showcase-fill" style="width:50%;"></div></div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between;"><span>Education Level</span><span class="tabular">15 pts</span></div>
+          <div class="hero-showcase-bar"><div class="hero-showcase-fill" style="width:37.5%;"></div></div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between;"><span>Location &amp; Remote Fit</span><span class="tabular">15 pts</span></div>
+          <div class="hero-showcase-bar"><div class="hero-showcase-fill" style="width:37.5%;"></div></div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between;"><span>Salary &amp; Type Preferences</span><span class="tabular">10 pts</span></div>
+          <div class="hero-showcase-bar"><div class="hero-showcase-fill" style="width:25%;"></div></div>
+        </div>
       </div>
-      <button type="submit" class="btn btn-amber">Search Jobs</button>
-    </form>
+
+      <div class="meta-inline" style="color:#cbd5e1; font-size:0.8rem;">
+        <span>Matched</span> &middot;
+        <span>Partial Credit</span> &middot;
+        <span>Missing Skill Guidance</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-bottom:0;">
+  <div class="container">
+    <div class="kpi-strip">
+      <div class="kpi-card">
+        <div class="kpi-value">5 Dimensions</div>
+        <div class="kpi-label">Skills, experience, education, location, preferences</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">3 Modes</div>
+        <div class="kpi-label">Rules baseline, MiniLM semantic, ESCO/O*NET hybrid</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">Two-Way</div>
+        <div class="kpi-label">Candidate match guidance &amp; ranked applicant lists</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">Precision@K</div>
+        <div class="kpi-label">Repeatable NDCG@K &amp; ablation on team CSV pairs</div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -42,26 +106,26 @@
     {% if featured_jobs %}
       <div class="grid-cards grid-cards-2">
         {% for job in featured_jobs %}
-          <article class="card">
+          <article class="card card-interactive">
             <div style="display:flex; justify-content:space-between; gap:0.75rem; align-items:flex-start;">
               <div>
-                <h3 style="margin:0 0 0.25rem; font-size:1.1rem;">
+                <h3 style="margin:0 0 0.25rem; font-size:1.12rem;">
                   <a href="{{ url_for('jobs.job_detail', job_id=job.id) }}">{{ job.title }}</a>
                 </h3>
-                <div style="font-weight:600; font-size:0.92rem;">{{ job.company_name }}</div>
+                <div style="font-weight:600; font-size:0.93rem;">{{ job.company_name }}</div>
               </div>
               <span class="badge badge-success">{{ job.status|title }}</span>
             </div>
-            <div class="meta-inline" style="margin:0.6rem 0;">
+            <div class="meta-inline" style="margin:0.75rem 0;">
               <span>{{ job.location }}</span> &middot;
               <span>{{ job.type }}</span> &middot;
-              <span>{{ job.min_experience }}+ yrs exp</span> &middot;
-              <span>{{ job.salary }}</span>
+              <span class="tabular">{{ job.min_experience }}+ yrs exp</span> &middot;
+              <span class="tabular">{{ job.salary }}</span>
             </div>
             {% if job.skills %}
-              <div style="display:flex; flex-wrap:wrap; gap:0.35rem; margin-top:0.5rem;">
+              <div class="meta-inline" style="margin-top:0.5rem; font-size:0.84rem; color:var(--primary); font-weight:500;">
                 {% for s in job.skills[:5] %}
-                  <span class="badge badge-indigo">{{ s.name }}</span>
+                  <span>{{ s.name }}</span>{% if not loop.last %} &middot; {% endif %}
                 {% endfor %}
               </div>
             {% endif %}

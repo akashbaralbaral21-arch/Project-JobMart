@@ -1,9 +1,12 @@
 /**
  * Jobmart Nepal vanilla JS API integration & client state controller:
  * - Light/dark theme state (localStorage)
- * - Mobile navigation drawer & accessible confirmation modal
+ * - Active navigation highlighting & mobile navigation drawer
+ * - Accessible confirmation modal (Escape & backdrop dismiss)
  * - Live toast notifications stack
- * - Expandable circular match score breakdowns
+ * - Auth form password reveal & client validation hints (Stories 1, 3, 4, 6)
+ * - CV & CSV upload pre-flight validation (Stories 13, 28)
+ * - Expandable circular match score breakdowns (Stories 12, 21, 23, 24, 27)
  * - Async API calls with X-CSRF-Token & instant DOM state updates:
  *     * Save/unsave job (/api/jobs/<id>/save)
  *     * Seeker profile save (/api/seeker/profile)
@@ -14,6 +17,7 @@
  *     * Employer job status toggle (/api/employer/jobs/<id>/status)
  *     * Employer applicant status update (/api/employer/applications/<id>/status)
  *     * Admin user activate/deactivate (/api/admin/users/<id>/toggle)
+ *     * Admin job moderation toggle (/api/admin/jobs/<id>/moderate)
  */
 
 (function () {
@@ -107,9 +111,18 @@
     return { ok: res.ok, status: res.status, data };
   }
 
-  // Mobile navigation toggle
+  // Story 5: Active navigation highlight & mobile drawer toggle
   const menuBtn = document.getElementById("mobile-menu-toggle");
   const navLinks = document.getElementById("primary-nav");
+  if (navLinks) {
+    const currentPath = window.location.pathname;
+    navLinks.querySelectorAll("a.nav-link").forEach(function (link) {
+      const href = link.getAttribute("href");
+      if (href && href !== "/" && currentPath.startsWith(href)) {
+        link.classList.add("is-active");
+      }
+    });
+  }
   if (menuBtn && navLinks) {
     menuBtn.addEventListener("click", function () {
       const isOpen = navLinks.classList.toggle("is-open");
@@ -125,7 +138,30 @@
     });
   });
 
-  // Expandable circular match score breakdowns
+  // Stories 1, 3, 4, 6: Progressive password visibility toggle
+  document.querySelectorAll('input[type="password"]').forEach(function (input) {
+    if (input.parentElement && !input.parentElement.classList.contains("input-row")) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "input-row";
+      input.parentNode.insertBefore(wrapper, input);
+      wrapper.appendChild(input);
+      input.style.paddingRight = "4.2rem";
+
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "btn btn-ghost btn-sm password-toggle-btn";
+      toggle.textContent = "Show";
+      toggle.setAttribute("aria-label", "Toggle password visibility");
+      toggle.addEventListener("click", function () {
+        const show = input.type === "password";
+        input.type = show ? "text" : "password";
+        toggle.textContent = show ? "Hide" : "Show";
+      });
+      wrapper.appendChild(toggle);
+    }
+  });
+
+  // Expandable circular match score breakdowns (Stories 12, 21, 24, 27)
   document.querySelectorAll("[data-match-toggle]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       const targetId = btn.getAttribute("data-match-toggle");
@@ -138,6 +174,52 @@
         panel.setAttribute("hidden", "");
       }
       btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    });
+  });
+
+  // Story 13: Client-side CV file type & size check
+  const cvInput = document.getElementById("cv_file");
+  if (cvInput) {
+    cvInput.addEventListener("change", function () {
+      const file = cvInput.files && cvInput.files[0];
+      if (!file) return;
+      const ext = file.name.split(".").pop().toLowerCase();
+      if (["pdf", "docx", "txt"].indexOf(ext) === -1) {
+        showToast("error", "Unsupported file type. Please upload PDF, DOCX, or TXT.");
+        cvInput.value = "";
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        showToast("error", "CV exceeds the 2 MB limit. Please upload a smaller file.");
+        cvInput.value = "";
+        return;
+      }
+      showToast("success", "Ready to upload: " + file.name);
+    });
+  }
+
+  // Stories 17, 18, 19, 23: Job discovery filter & mode state feedback
+  const filterForm = document.querySelector('form[action*="/jobs"] select[name="sort"]');
+  if (filterForm) {
+    filterForm.addEventListener("change", function () {
+      const form = filterForm.closest("form");
+      if (form) form.submit();
+    });
+  }
+
+  // Story 28: CSV validation hint for Evaluation & Taxonomy uploads
+  ["pairs_csv", "taxonomy_csv"].forEach(function (id) {
+    const csvInput = document.getElementById(id);
+    if (!csvInput) return;
+    csvInput.addEventListener("change", function () {
+      const file = csvInput.files && csvInput.files[0];
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith(".csv")) {
+        showToast("error", "Please select a .csv file.");
+        csvInput.value = "";
+        return;
+      }
+      showToast("success", "Selected CSV: " + file.name);
     });
   });
 
@@ -217,8 +299,6 @@
       const chip = document.createElement("div");
       chip.className = "skill-chip";
       chip.setAttribute("data-skill-id", s.id);
-      chip.style.cssText =
-        "display:inline-flex; align-items:center; gap:0.35rem; padding:0.3rem 0.6rem; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface-alt);";
       const textWrap = document.createElement("span");
       const strong = document.createElement("strong");
       strong.textContent = s.name;
@@ -587,12 +667,17 @@
     });
   });
 
-  // Accessible confirmation modal for destructive actions
+  // Accessible confirmation modal for destructive actions (Escape + backdrop support)
   const modal = document.getElementById("confirm-modal");
   const modalMsg = document.getElementById("confirm-modal-message");
   const modalCancel = document.getElementById("confirm-modal-cancel");
   const modalProceed = document.getElementById("confirm-modal-proceed");
   let pendingForm = null;
+
+  function closeModal() {
+    if (modal) modal.setAttribute("hidden", "");
+    pendingForm = null;
+  }
 
   document.querySelectorAll("form[data-confirm]").forEach(function (form) {
     form.addEventListener("submit", function (event) {
@@ -609,10 +694,15 @@
     });
   });
 
-  if (modalCancel && modal) {
-    modalCancel.addEventListener("click", function () {
-      modal.setAttribute("hidden", "");
-      pendingForm = null;
+  if (modalCancel) modalCancel.addEventListener("click", closeModal);
+  if (modal) {
+    modal.addEventListener("click", function (event) {
+      if (event.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !modal.hasAttribute("hidden")) {
+        closeModal();
+      }
     });
   }
   if (modalProceed && modal) {

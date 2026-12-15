@@ -28,11 +28,15 @@ const STORY_MATRIX = [
       { file: "app/routes/auth_routes.py", start: 172, end: 186, label: "POST /api/auth/register" },
       { file: "app/controllers/auth_controller.py", start: 93, end: 136, label: "AuthController.register" },
     ],
-    design: [{ file: "app/templates/auth/register.html", start: 1, end: 44, label: "Registration UI" }],
+    design: [
+      { file: "app/templates/auth/register.html", start: 1, end: 44, label: "Registration HTML template" },
+      { file: "app/static/css/styles.css", start: 362, end: 438, label: "Auth card & form control CSS" },
+    ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 81, end: 98, label: "test_story_01" }],
     frontend_state: [
-      { file: "app/templates/auth/register.html", start: 10, end: 36, label: "CSRF + loading form state" },
-      { file: "app/static/js/app.js", start: 567, end: 588, label: "Submit loading handler" },
+      { file: "app/static/js/app.js", start: 141, end: 162, label: "Password reveal toggle JS" },
+      { file: "app/static/js/app.js", start: 647, end: 668, label: "Submit loading state JS" },
+      { file: "app/templates/auth/register.html", start: 10, end: 36, label: "CSRF + loading form attributes" },
     ],
     bdd: [
       { file: "features/stories_01_06_auth.feature", start: 3, end: 10, label: "@story_01 scenario" },
@@ -48,9 +52,16 @@ const STORY_MATRIX = [
       { file: "app/routes/auth_routes.py", start: 188, end: 191, label: "GET /api/auth/verify/<token>" },
       { file: "app/controllers/auth_controller.py", start: 138, end: 147, label: "verify_email_token" },
     ],
-    design: [{ file: "app/templates/auth/verify.html", start: 1, end: 23, label: "Verification result UI" }],
+    design: [
+      { file: "app/templates/auth/verify.html", start: 1, end: 23, label: "Verification result HTML" },
+      { file: "app/static/css/styles.css", start: 876, end: 917, label: "Status toast & alert CSS" },
+    ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 101, end: 112, label: "test_story_02" }],
-    frontend_state: [{ file: "app/templates/base.html", start: 63, end: 81, label: "Flash toast & dismiss state" }],
+    frontend_state: [
+      { file: "app/static/js/app.js", start: 58, end: 84, label: "showToast() feedback helper JS" },
+      { file: "app/static/js/app.js", start: 133, end: 139, label: "Toast dismiss state JS" },
+      { file: "app/templates/base.html", start: 65, end: 78, label: "Live toast container" },
+    ],
     bdd: [
       { file: "features/stories_01_06_auth.feature", start: 12, end: 19, label: "@story_02 scenario" },
       { file: "features/steps/jobmart_steps.py", start: 72, end: 75, label: "step_verify_link" },
@@ -64,9 +75,15 @@ const STORY_MATRIX = [
       { file: "app/routes/auth_routes.py", start: 166, end: 216, label: "/api/auth/session, login & logout" },
       { file: "app/controllers/auth_controller.py", start: 149, end: 167, label: "AuthController.login" },
     ],
-    design: [{ file: "app/templates/auth/login.html", start: 1, end: 33, label: "Login UI" }],
+    design: [
+      { file: "app/templates/auth/login.html", start: 1, end: 33, label: "Login HTML template" },
+      { file: "app/static/css/styles.css", start: 362, end: 438, label: "Auth layout & password toggle CSS" },
+    ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 115, end: 124, label: "test_story_03" }],
-    frontend_state: [{ file: "app/static/js/app.js", start: 120, end: 126, label: "Toast dismiss & session state" }],
+    frontend_state: [
+      { file: "app/static/js/app.js", start: 133, end: 162, label: "Password reveal & toast dismiss JS" },
+      { file: "app/static/js/app.js", start: 647, end: 668, label: "Sign-in loading lock JS" },
+    ],
     bdd: [
       { file: "features/stories_01_06_auth.feature", start: 20, end: 30, label: "@story_03 scenario" },
       { file: "features/steps/jobmart_steps.py", start: 78, end: 85, label: "step_login" },
@@ -82,11 +99,15 @@ const STORY_MATRIX = [
       { file: "app/controllers/auth_controller.py", start: 169, end: 201, label: "Reset token workflow" },
     ],
     design: [
-      { file: "app/templates/auth/forgot_password.html", start: 1, end: 28, label: "Forgot password UI" },
-      { file: "app/templates/auth/reset_password.html", start: 1, end: 17, label: "Reset password UI" },
+      { file: "app/templates/auth/forgot_password.html", start: 1, end: 28, label: "Forgot password HTML" },
+      { file: "app/templates/auth/reset_password.html", start: 1, end: 17, label: "Reset password HTML" },
+      { file: "app/static/css/styles.css", start: 362, end: 438, label: "Auth form & input CSS" },
     ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 127, end: 137, label: "test_story_04" }],
-    frontend_state: [{ file: "app/static/js/app.js", start: 567, end: 588, label: "Form loading state" }],
+    frontend_state: [
+      { file: "app/static/js/app.js", start: 141, end: 162, label: "Password reveal toggle JS" },
+      { file: "app/static/js/app.js", start: 647, end: 668, label: "Form loading lock JS" },
+    ],
     bdd: [
       { file: "features/stories_01_06_auth.feature", start: 31, end: 39, label: "@story_04 scenario" },
       { file: "features/steps/jobmart_steps.py", start: 88, end: 110, label: "Reset password steps" },
@@ -101,11 +122,15 @@ const STORY_MATRIX = [
       { file: "app/__init__.py", start: 50, end: 87, label: "CSRF & current_user loader" },
     ],
     design: [
-      { file: "app/templates/errors/403.html", start: 1, end: 12, label: "403 Forbidden page" },
-      { file: "app/templates/macros/ui.html", start: 100, end: 128, label: "Role-specific sidebar" },
+      { file: "app/templates/errors/403.html", start: 1, end: 12, label: "403 Forbidden HTML" },
+      { file: "app/templates/macros/ui.html", start: 102, end: 128, label: "Role-specific sidebar HTML" },
+      { file: "app/static/css/styles.css", start: 146, end: 256, label: "Top bar & role nav CSS" },
     ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 140, end: 146, label: "test_story_05" }],
-    frontend_state: [{ file: "app/templates/base.html", start: 18, end: 58, label: "Role navigation & CSRF meta" }],
+    frontend_state: [
+      { file: "app/static/js/app.js", start: 114, end: 131, label: "Active role nav & drawer state JS" },
+      { file: "app/templates/base.html", start: 23, end: 44, label: "Role navigation & CSRF meta" },
+    ],
     bdd: [{ file: "features/stories_01_06_auth.feature", start: 40, end: 48, label: "@story_05 scenario" }],
   },
   {
@@ -116,9 +141,15 @@ const STORY_MATRIX = [
       { file: "app/routes/auth_routes.py", start: 233, end: 242, label: "POST /api/auth/change-password" },
       { file: "app/controllers/auth_controller.py", start: 203, end: 220, label: "AuthController.change_password" },
     ],
-    design: [{ file: "app/templates/auth/change_password.html", start: 1, end: 25, label: "Change password UI" }],
+    design: [
+      { file: "app/templates/auth/change_password.html", start: 1, end: 25, label: "Change password HTML" },
+      { file: "app/static/css/styles.css", start: 362, end: 438, label: "Security form & input CSS" },
+    ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 149, end: 158, label: "test_story_06" }],
-    frontend_state: [{ file: "app/static/js/app.js", start: 567, end: 588, label: "Validation & submit loading" }],
+    frontend_state: [
+      { file: "app/static/js/app.js", start: 141, end: 162, label: "Password reveal toggle JS" },
+      { file: "app/static/js/app.js", start: 647, end: 668, label: "Submit loading state JS" },
+    ],
     bdd: [
       { file: "features/stories_01_06_auth.feature", start: 49, end: 55, label: "@story_06 scenario" },
       { file: "features/steps/jobmart_steps.py", start: 113, end: 120, label: "step_change_pw" },
@@ -132,9 +163,12 @@ const STORY_MATRIX = [
       { file: "schema.sql", start: 31, end: 43, label: "candidate_profiles table" },
       { file: "app/routes/profile_routes.py", start: 140, end: 158, label: "GET/POST /api/seeker/profile" },
     ],
-    design: [{ file: "app/templates/seeker/profile.html", start: 10, end: 74, label: "Seeker profile form UI" }],
+    design: [
+      { file: "app/templates/seeker/profile.html", start: 10, end: 74, label: "Seeker profile form HTML" },
+      { file: "app/static/css/styles.css", start: 654, end: 704, label: "Workspace & sidebar CSS" },
+    ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 161, end: 172, label: "test_story_07" }],
-    frontend_state: [{ file: "app/static/js/app.js", start: 166, end: 200, label: "Async fetch /api/seeker/profile" }],
+    frontend_state: [{ file: "app/static/js/app.js", start: 248, end: 282, label: "Async fetch /api/seeker/profile JS" }],
     bdd: [
       { file: "features/stories_07_12_profiles_jobs.feature", start: 3, end: 12, label: "@story_07 scenario" },
       { file: "features/steps/jobmart_steps.py", start: 129, end: 144, label: "step_save_seeker_profile" },
@@ -148,9 +182,12 @@ const STORY_MATRIX = [
       { file: "schema.sql", start: 56, end: 83, label: "skills & candidate_skills tables" },
       { file: "app/routes/profile_routes.py", start: 160, end: 179, label: "GET/POST/DELETE /api/seeker/skills" },
     ],
-    design: [{ file: "app/templates/seeker/profile.html", start: 76, end: 108, label: "Skill chips & add form" }],
+    design: [
+      { file: "app/templates/seeker/profile.html", start: 76, end: 108, label: "Skill chips & add form HTML" },
+      { file: "app/static/css/styles.css", start: 705, end: 725, label: "Skill chip layout CSS" },
+    ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 175, end: 187, label: "test_story_08" }],
-    frontend_state: [{ file: "app/static/js/app.js", start: 202, end: 303, label: "renderSkillChips() + DELETE/POST" }],
+    frontend_state: [{ file: "app/static/js/app.js", start: 284, end: 383, label: "renderSkillChips() + DELETE/POST JS" }],
     bdd: [
       { file: "features/stories_07_12_profiles_jobs.feature", start: 14, end: 23, label: "@story_08 scenario" },
       { file: "features/steps/jobmart_steps.py", start: 147, end: 165, label: "Add/remove skill steps" },
@@ -164,9 +201,12 @@ const STORY_MATRIX = [
       { file: "schema.sql", start: 44, end: 55, label: "companies table" },
       { file: "app/routes/profile_routes.py", start: 194, end: 208, label: "GET/POST /api/employer/company" },
     ],
-    design: [{ file: "app/templates/employer/company.html", start: 1, end: 47, label: "Company profile UI" }],
+    design: [
+      { file: "app/templates/employer/company.html", start: 1, end: 47, label: "Company profile HTML" },
+      { file: "app/static/css/styles.css", start: 338, end: 405, label: "Workspace card & form grid CSS" },
+    ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 190, end: 201, label: "test_story_09" }],
-    frontend_state: [{ file: "app/static/js/app.js", start: 497, end: 528, label: "data-api-company-form fetch" }],
+    frontend_state: [{ file: "app/static/js/app.js", start: 577, end: 608, label: "data-api-company-form fetch JS" }],
     bdd: [
       { file: "features/stories_07_12_profiles_jobs.feature", start: 25, end: 33, label: "@story_09 scenario" },
       { file: "features/steps/jobmart_steps.py", start: 168, end: 181, label: "step_save_company" },
@@ -181,9 +221,12 @@ const STORY_MATRIX = [
       { file: "app/routes/job_routes.py", start: 263, end: 269, label: "POST /api/employer/jobs" },
       { file: "app/models/job_model.py", start: 55, end: 91, label: "JobModel.create_job" },
     ],
-    design: [{ file: "app/templates/employer/job_form.html", start: 1, end: 98, label: "Job posting form UI" }],
+    design: [
+      { file: "app/templates/employer/job_form.html", start: 1, end: 98, label: "Job posting form HTML" },
+      { file: "app/static/css/styles.css", start: 368, end: 438, label: "Form grid & button CSS" },
+    ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 204, end: 217, label: "test_story_10" }],
-    frontend_state: [{ file: "app/static/js/app.js", start: 567, end: 588, label: "Form loading & validation state" }],
+    frontend_state: [{ file: "app/static/js/app.js", start: 647, end: 668, label: "Form loading & validation state JS" }],
     bdd: [
       { file: "features/stories_07_12_profiles_jobs.feature", start: 35, end: 42, label: "@story_10 scenario" },
       { file: "features/steps/jobmart_steps.py", start: 184, end: 202, label: "step_publish_job" },
@@ -197,11 +240,14 @@ const STORY_MATRIX = [
       { file: "app/routes/job_routes.py", start: 272, end: 293, label: "PUT/DELETE/PATCH /api/employer/jobs/<id>" },
       { file: "app/models/job_model.py", start: 93, end: 147, label: "update_job / set_job_status / delete_job" },
     ],
-    design: [{ file: "app/templates/employer/dashboard.html", start: 29, end: 98, label: "Employer postings table" }],
+    design: [
+      { file: "app/templates/employer/dashboard.html", start: 29, end: 98, label: "Employer postings table HTML" },
+      { file: "app/static/css/styles.css", start: 813, end: 846, label: "Data table & modal dialog CSS" },
+    ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 220, end: 233, label: "test_story_11" }],
     frontend_state: [
-      { file: "app/static/js/app.js", start: 410, end: 438, label: "Live status badge toggle" },
-      { file: "app/static/js/app.js", start: 590, end: 625, label: "Accessible delete confirmation modal" },
+      { file: "app/static/js/app.js", start: 490, end: 518, label: "Live status badge toggle JS" },
+      { file: "app/static/js/app.js", start: 670, end: 715, label: "Accessible delete modal JS" },
     ],
     bdd: [
       { file: "features/stories_07_12_profiles_jobs.feature", start: 44, end: 55, label: "@story_11 scenario" },
@@ -217,11 +263,12 @@ const STORY_MATRIX = [
       { file: "app/models/job_model.py", start: 149, end: 164, label: "JobModel.get_job_by_id" },
     ],
     design: [
-      { file: "app/templates/jobs/list.html", start: 74, end: 133, label: "Open jobs list" },
-      { file: "app/templates/jobs/detail.html", start: 1, end: 66, label: "Job detail page" },
+      { file: "app/templates/jobs/list.html", start: 74, end: 133, label: "Open jobs list HTML" },
+      { file: "app/templates/jobs/detail.html", start: 1, end: 66, label: "Job detail page HTML" },
+      { file: "app/static/css/styles.css", start: 338, end: 361, label: "Interactive job card CSS" },
     ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 236, end: 243, label: "test_story_12" }],
-    frontend_state: [{ file: "app/static/js/app.js", start: 128, end: 142, label: "Match ring breakdown toggle" }],
+    frontend_state: [{ file: "app/static/js/app.js", start: 164, end: 178, label: "Match ring breakdown toggle JS" }],
     bdd: [
       { file: "features/stories_07_12_profiles_jobs.feature", start: 57, end: 63, label: "@story_12 scenario" },
       { file: "features/steps/jobmart_steps.py", start: 249, end: 252, label: "step_open_first_job" },
@@ -235,9 +282,15 @@ const STORY_MATRIX = [
       { file: "app/routes/profile_routes.py", start: 100, end: 113, label: "Private CV upload/download" },
       { file: "app/routes/profile_routes.py", start: 182, end: 192, label: "POST /api/seeker/cv" },
     ],
-    design: [{ file: "app/templates/seeker/profile.html", start: 110, end: 130, label: "CV upload card" }],
+    design: [
+      { file: "app/templates/seeker/profile.html", start: 110, end: 130, label: "CV upload card HTML" },
+      { file: "app/static/css/styles.css", start: 876, end: 917, label: "Upload status & toast CSS" },
+    ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 246, end: 260, label: "test_story_13" }],
-    frontend_state: [{ file: "app/templates/seeker/profile.html", start: 114, end: 128, label: "Private download & file checks" }],
+    frontend_state: [
+      { file: "app/static/js/app.js", start: 180, end: 199, label: "CV file type & size validation JS" },
+      { file: "app/templates/seeker/profile.html", start: 114, end: 128, label: "Private download & file checks" },
+    ],
     bdd: [
       { file: "features/stories_13_20_applications_discovery.feature", start: 3, end: 16, label: "@story_13 scenario" },
       { file: "features/steps/jobmart_steps.py", start: 255, end: 280, label: "CV upload & privacy steps" },
@@ -251,9 +304,12 @@ const STORY_MATRIX = [
       { file: "schema.sql", start: 112, end: 125, label: "applications UNIQUE(job_id, user_id)" },
       { file: "app/routes/application_routes.py", start: 145, end: 153, label: "POST /api/jobs/<id>/apply" },
     ],
-    design: [{ file: "app/templates/jobs/detail.html", start: 78, end: 107, label: "Application cover note card" }],
+    design: [
+      { file: "app/templates/jobs/detail.html", start: 78, end: 107, label: "Application cover note card HTML" },
+      { file: "app/static/css/styles.css", start: 257, end: 337, label: "Amber CTA & form feedback CSS" },
+    ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 263, end: 271, label: "test_story_14" }],
-    frontend_state: [{ file: "app/static/js/app.js", start: 328, end: 362, label: "data-api-apply-form live card" }],
+    frontend_state: [{ file: "app/static/js/app.js", start: 408, end: 442, label: "data-api-apply-form live card JS" }],
     bdd: [
       { file: "features/stories_13_20_applications_discovery.feature", start: 18, end: 26, label: "@story_14 scenario" },
       { file: "features/steps/jobmart_steps.py", start: 294, end: 302, label: "step_apply_first" },
@@ -264,9 +320,15 @@ const STORY_MATRIX = [
     title: "View Applicants",
     summary: "Employer sees only own applicants",
     backend: [{ file: "app/routes/application_routes.py", start: 184, end: 189, label: "GET /api/employer/jobs/<id>/applicants" }],
-    design: [{ file: "app/templates/employer/applicants.html", start: 1, end: 78, label: "Employer applicants view" }],
+    design: [
+      { file: "app/templates/employer/applicants.html", start: 1, end: 78, label: "Employer applicants HTML" },
+      { file: "app/static/css/styles.css", start: 654, end: 704, label: "Workspace & applicant card CSS" },
+    ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 274, end: 285, label: "test_story_15" }],
-    frontend_state: [{ file: "app/templates/employer/applicants.html", start: 33, end: 70, label: "Scoped applicant cards & CV link" }],
+    frontend_state: [
+      { file: "app/static/js/app.js", start: 164, end: 178, label: "Expandable applicant breakdown JS" },
+      { file: "app/templates/employer/applicants.html", start: 33, end: 70, label: "Scoped applicant cards & CV link" },
+    ],
     bdd: [
       { file: "features/stories_13_20_applications_discovery.feature", start: 28, end: 41, label: "@story_15 scenario" },
       { file: "features/steps/jobmart_steps.py", start: 305, end: 308, label: "step_view_applicants" },
@@ -277,9 +339,12 @@ const STORY_MATRIX = [
     title: "Application Status",
     summary: "Employer updates; seeker sees timeline",
     backend: [{ file: "app/routes/application_routes.py", start: 156, end: 201, label: "Seeker timeline & employer status API" }],
-    design: [{ file: "app/templates/seeker/applications.html", start: 1, end: 55, label: "Application timeline steps" }],
+    design: [
+      { file: "app/templates/seeker/applications.html", start: 1, end: 55, label: "Application timeline HTML" },
+      { file: "app/static/css/styles.css", start: 847, end: 875, label: "Status timeline step CSS" },
+    ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 288, end: 298, label: "test_story_16" }],
-    frontend_state: [{ file: "app/static/js/app.js", start: 440, end: 462, label: "data-api-app-status live badge" }],
+    frontend_state: [{ file: "app/static/js/app.js", start: 520, end: 542, label: "data-api-app-status live badge JS" }],
     bdd: [
       { file: "features/stories_13_20_applications_discovery.feature", start: 43, end: 54, label: "@story_16 scenario" },
       { file: "features/steps/jobmart_steps.py", start: 311, end: 320, label: "step_update_app_status" },
@@ -293,9 +358,15 @@ const STORY_MATRIX = [
       { file: "app/models/job_model.py", start: 193, end: 235, label: "JobModel.search_jobs keyword SQL" },
       { file: "app/routes/job_routes.py", start: 219, end: 229, label: "GET /api/jobs?q=" },
     ],
-    design: [{ file: "app/templates/landing.html", start: 1, end: 30, label: "Hero search bar" }],
+    design: [
+      { file: "app/templates/landing.html", start: 5, end: 35, label: "Hero search bar HTML" },
+      { file: "app/static/css/styles.css", start: 473, end: 579, label: "Atmospheric hero & search CSS" },
+    ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 301, end: 307, label: "test_story_17" }],
-    frontend_state: [{ file: "app/templates/jobs/list.html", start: 31, end: 45, label: "Search query state persistence" }],
+    frontend_state: [
+      { file: "app/static/js/app.js", start: 201, end: 208, label: "Auto-submit & filter state JS" },
+      { file: "app/templates/jobs/list.html", start: 31, end: 45, label: "Search query state persistence" },
+    ],
     bdd: [{ file: "features/stories_13_20_applications_discovery.feature", start: 56, end: 62, label: "@story_17 scenario" }],
   },
   {
@@ -303,9 +374,15 @@ const STORY_MATRIX = [
     title: "Filters",
     summary: "Location, type and experience combine",
     backend: [{ file: "app/models/job_model.py", start: 213, end: 245, label: "Combined parameterized WHERE" }],
-    design: [{ file: "app/templates/jobs/list.html", start: 31, end: 72, label: "Multi-filter form bar" }],
+    design: [
+      { file: "app/templates/jobs/list.html", start: 31, end: 72, label: "Multi-filter form bar HTML" },
+      { file: "app/static/css/styles.css", start: 368, end: 425, label: "2-column filter grid CSS" },
+    ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 310, end: 316, label: "test_story_18" }],
-    frontend_state: [{ file: "app/templates/jobs/list.html", start: 31, end: 72, label: "Combined filter state" }],
+    frontend_state: [
+      { file: "app/static/js/app.js", start: 201, end: 208, label: "Filter change state JS" },
+      { file: "app/templates/jobs/list.html", start: 31, end: 72, label: "Combined filter state" },
+    ],
     bdd: [{ file: "features/stories_13_20_applications_discovery.feature", start: 64, end: 69, label: "@story_18 scenario" }],
   },
   {
@@ -313,9 +390,15 @@ const STORY_MATRIX = [
     title: "Sort and Pagination",
     summary: "Order and page keep filters",
     backend: [{ file: "app/models/job_model.py", start: 236, end: 271, label: "ORDER BY + LIMIT/OFFSET" }],
-    design: [{ file: "app/templates/jobs/list.html", start: 134, end: 150, label: "Sort & pagination links" }],
+    design: [
+      { file: "app/templates/jobs/list.html", start: 134, end: 150, label: "Sort & pagination HTML" },
+      { file: "app/static/css/styles.css", start: 959, end: 968, label: "Pagination bar CSS" },
+    ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 319, end: 325, label: "test_story_19" }],
-    frontend_state: [{ file: "app/templates/jobs/list.html", start: 134, end: 150, label: "Query-preserving pagination URLs" }],
+    frontend_state: [
+      { file: "app/static/js/app.js", start: 201, end: 208, label: "Sort change auto-submit JS" },
+      { file: "app/templates/jobs/list.html", start: 134, end: 150, label: "Query-preserving pagination URLs" },
+    ],
     bdd: [{ file: "features/stories_13_20_applications_discovery.feature", start: 71, end: 76, label: "@story_19 scenario" }],
   },
   {
@@ -326,9 +409,12 @@ const STORY_MATRIX = [
       { file: "schema.sql", start: 126, end: 134, label: "saved_jobs table" },
       { file: "app/routes/job_routes.py", start: 239, end: 253, label: "POST /api/jobs/<id>/save & list" },
     ],
-    design: [{ file: "app/templates/seeker/saved.html", start: 1, end: 48, label: "Saved jobs list UI" }],
+    design: [
+      { file: "app/templates/seeker/saved.html", start: 1, end: 48, label: "Saved jobs list HTML" },
+      { file: "app/static/css/styles.css", start: 338, end: 361, label: "Saved job card CSS" },
+    ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 328, end: 337, label: "test_story_20" }],
-    frontend_state: [{ file: "app/static/js/app.js", start: 144, end: 164, label: "data-async-save toggle button" }],
+    frontend_state: [{ file: "app/static/js/app.js", start: 226, end: 246, label: "data-async-save toggle JS" }],
     bdd: [{ file: "features/stories_13_20_applications_discovery.feature", start: 78, end: 87, label: "@story_20 scenario" }],
   },
   {
@@ -339,12 +425,15 @@ const STORY_MATRIX = [
       { file: "app/matching/rules.py", start: 44, end: 225, label: "5 weighted dimension scorers" },
       { file: "app/routes/matching_routes.py", start: 87, end: 95, label: "GET /api/match/<id>" },
     ],
-    design: [{ file: "app/templates/macros/ui.html", start: 1, end: 67, label: "Circular SVG match ring & bars" }],
+    design: [
+      { file: "app/templates/macros/ui.html", start: 1, end: 67, label: "Circular SVG match ring HTML" },
+      { file: "app/static/css/styles.css", start: 726, end: 812, label: "SVG match ring & progress bars CSS" },
+    ],
     tdd: [
       { file: "tests/unit/test_core_rules_and_validation.py", start: 23, end: 44, label: "Weight sum & bounds tests" },
       { file: "tests/integration/test_routes_and_stories.py", start: 340, end: 349, label: "test_story_21" },
     ],
-    frontend_state: [{ file: "app/static/js/app.js", start: 128, end: 142, label: "Expandable match score panel" }],
+    frontend_state: [{ file: "app/static/js/app.js", start: 164, end: 178, label: "Expandable match score panel JS" }],
     bdd: [{ file: "features/stories_21_25_matching.feature", start: 3, end: 14, label: "@story_21 scenario" }],
   },
   {
@@ -355,9 +444,12 @@ const STORY_MATRIX = [
       { file: "schema.sql", start: 151, end: 161, label: "notifications table" },
       { file: "app/routes/application_routes.py", start: 162, end: 181, label: "/api/notifications/*" },
     ],
-    design: [{ file: "app/templates/seeker/notifications.html", start: 1, end: 52, label: "Notifications list & unread badge" }],
+    design: [
+      { file: "app/templates/seeker/notifications.html", start: 1, end: 52, label: "Notifications list HTML" },
+      { file: "app/static/css/styles.css", start: 440, end: 472, label: "Notification badge & status CSS" },
+    ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 352, end: 364, label: "test_story_22" }],
-    frontend_state: [{ file: "app/static/js/app.js", start: 364, end: 408, label: "Live #header-unread-badge & read" }],
+    frontend_state: [{ file: "app/static/js/app.js", start: 444, end: 488, label: "Live #header-unread-badge & read JS" }],
     bdd: [
       { file: "features/stories_21_25_matching.feature", start: 16, end: 29, label: "@story_22 scenario" },
       { file: "features/steps/jobmart_steps.py", start: 329, end: 336, label: "step_mark_all_notif" },
@@ -371,12 +463,18 @@ const STORY_MATRIX = [
       { file: "app/matching/semantic.py", start: 55, end: 137, label: "SemanticSkillScorer" },
       { file: "app/matching/taxonomy.py", start: 67, end: 126, label: "ESCO/O*NET graph lookup" },
     ],
-    design: [{ file: "app/templates/jobs/detail.html", start: 31, end: 43, label: "Scoring level selector" }],
+    design: [
+      { file: "app/templates/jobs/detail.html", start: 31, end: 43, label: "Scoring level selector HTML" },
+      { file: "app/static/css/styles.css", start: 726, end: 812, label: "Match ring & partial credit CSS" },
+    ],
     tdd: [
       { file: "tests/unit/test_matching.py", start: 94, end: 116, label: "Semantic & taxonomy unit tests" },
       { file: "tests/integration/test_routes_and_stories.py", start: 367, end: 377, label: "test_story_23" },
     ],
-    frontend_state: [{ file: "app/templates/jobs/detail.html", start: 31, end: 43, label: "Mode switch state (rules/semantic/hybrid)" }],
+    frontend_state: [
+      { file: "app/static/js/app.js", start: 164, end: 178, label: "Mode breakdown toggle JS" },
+      { file: "app/templates/jobs/detail.html", start: 31, end: 43, label: "Mode switch state (rules/semantic/hybrid)" },
+    ],
     bdd: [
       { file: "features/stories_21_25_matching.feature", start: 31, end: 41, label: "@story_23 scenario" },
       { file: "features/steps/jobmart_steps.py", start: 339, end: 347, label: "step_import_taxonomy" },
@@ -387,9 +485,12 @@ const STORY_MATRIX = [
     title: "Match Explanation",
     summary: "Matched, partial, missing shown",
     backend: [{ file: "app/matching/explain.py", start: 91, end: 219, label: "evaluate_match explanation builder" }],
-    design: [{ file: "app/templates/macros/ui.html", start: 69, end: 98, label: "Matched / Partial / Missing badges" }],
+    design: [
+      { file: "app/templates/macros/ui.html", start: 69, end: 98, label: "Matched/Partial/Missing HTML" },
+      { file: "app/static/css/styles.css", start: 769, end: 812, label: "Dimension breakdown bar CSS" },
+    ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 367, end: 377, label: "test_story_24" }],
-    frontend_state: [{ file: "app/static/js/app.js", start: 128, end: 142, label: "Expandable breakdown DOM toggle" }],
+    frontend_state: [{ file: "app/static/js/app.js", start: 164, end: 178, label: "Expandable breakdown DOM toggle JS" }],
     bdd: [{ file: "features/stories_21_25_matching.feature", start: 43, end: 51, label: "@story_24 scenario" }],
   },
   {
@@ -400,12 +501,15 @@ const STORY_MATRIX = [
       { file: "app/matching/explain.py", start: 222, end: 295, label: "suggest_skill_guidance" },
       { file: "app/routes/matching_routes.py", start: 79, end: 84, label: "GET /api/seeker/guidance" },
     ],
-    design: [{ file: "app/templates/seeker/skills_guidance.html", start: 1, end: 65, label: "Skill gap guidance table" }],
+    design: [
+      { file: "app/templates/seeker/skills_guidance.html", start: 1, end: 65, label: "Skill gap guidance table HTML" },
+      { file: "app/static/css/styles.css", start: 813, end: 846, label: "Guidance table & badge CSS" },
+    ],
     tdd: [
       { file: "tests/unit/test_matching.py", start: 118, end: 128, label: "test_skill_guidance_ranks_missing" },
       { file: "tests/integration/test_routes_and_stories.py", start: 380, end: 389, label: "test_story_25" },
     ],
-    frontend_state: [{ file: "app/static/js/app.js", start: 305, end: 326, label: "data-api-quick-skill one-click add" }],
+    frontend_state: [{ file: "app/static/js/app.js", start: 385, end: 406, label: "data-api-quick-skill add JS" }],
     bdd: [{ file: "features/stories_21_25_matching.feature", start: 53, end: 61, label: "@story_25 scenario" }],
   },
   {
@@ -413,9 +517,12 @@ const STORY_MATRIX = [
     title: "Employer Dashboard",
     summary: "Counts of jobs and applicants",
     backend: [{ file: "app/routes/job_routes.py", start: 256, end: 260, label: "GET /api/employer/dashboard" }],
-    design: [{ file: "app/templates/employer/dashboard.html", start: 1, end: 98, label: "Dashboard metric cards" }],
+    design: [
+      { file: "app/templates/employer/dashboard.html", start: 1, end: 98, label: "Dashboard metric cards HTML" },
+      { file: "app/static/css/styles.css", start: 626, end: 653, label: "Tabular stat card CSS" },
+    ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 392, end: 401, label: "test_story_26" }],
-    frontend_state: [{ file: "app/static/js/app.js", start: 410, end: 438, label: "Async status updates in table" }],
+    frontend_state: [{ file: "app/static/js/app.js", start: 490, end: 518, label: "Async status updates in table JS" }],
     bdd: [{ file: "features/stories_26_30_employer_admin.feature", start: 3, end: 12, label: "@story_26 scenario" }],
   },
   {
@@ -423,9 +530,12 @@ const STORY_MATRIX = [
     title: "Applicant Ranking",
     summary: "Sorted by score with reasons",
     backend: [{ file: "app/routes/matching_routes.py", start: 98, end: 106, label: "GET /api/employer/jobs/<id>/rank" }],
-    design: [{ file: "app/templates/employer/applicants.html", start: 1, end: 78, label: "Ranked applicant cards" }],
+    design: [
+      { file: "app/templates/employer/applicants.html", start: 1, end: 78, label: "Ranked applicant cards HTML" },
+      { file: "app/static/css/styles.css", start: 726, end: 812, label: "Applicant match ring & bars CSS" },
+    ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 404, end: 419, label: "test_story_27" }],
-    frontend_state: [{ file: "app/static/js/app.js", start: 128, end: 142, label: "Expandable score breakdown per applicant" }],
+    frontend_state: [{ file: "app/static/js/app.js", start: 164, end: 178, label: "Expandable score breakdown JS" }],
     bdd: [
       { file: "features/stories_26_30_employer_admin.feature", start: 14, end: 29, label: "@story_27 scenario" },
       { file: "features/steps/jobmart_steps.py", start: 350, end: 353, label: "step_rank_applicants_api" },
@@ -439,12 +549,18 @@ const STORY_MATRIX = [
       { file: "app/matching/evaluate.py", start: 59, end: 182, label: "Precision@K, NDCG@K, ablation" },
       { file: "app/routes/matching_routes.py", start: 140, end: 174, label: "/api/admin/evaluation/*" },
     ],
-    design: [{ file: "app/templates/admin/evaluation.html", start: 1, end: 103, label: "CSV importer & ablation table" }],
+    design: [
+      { file: "app/templates/admin/evaluation.html", start: 1, end: 103, label: "CSV importer & ablation table HTML" },
+      { file: "app/static/css/styles.css", start: 813, end: 846, label: "Ablation metrics data table CSS" },
+    ],
     tdd: [
       { file: "tests/unit/test_matching.py", start: 130, end: 170, label: "IR metrics & non-fabrication tests" },
       { file: "tests/integration/test_routes_and_stories.py", start: 422, end: 440, label: "test_story_28" },
     ],
-    frontend_state: [{ file: "app/templates/admin/evaluation.html", start: 53, end: 100, label: "Waiting-for-data & CSV validation state" }],
+    frontend_state: [
+      { file: "app/static/js/app.js", start: 210, end: 224, label: "CSV pre-flight validation JS" },
+      { file: "app/templates/admin/evaluation.html", start: 53, end: 100, label: "Waiting-for-data & CSV state" },
+    ],
     bdd: [
       { file: "features/stories_26_30_employer_admin.feature", start: 31, end: 40, label: "@story_28 scenario" },
       { file: "features/steps/jobmart_steps.py", start: 356, end: 368, label: "step_import_pairs" },
@@ -455,9 +571,12 @@ const STORY_MATRIX = [
     title: "User Management",
     summary: "Admin searches and deactivates users",
     backend: [{ file: "app/routes/admin_routes.py", start: 92, end: 111, label: "GET /api/admin/users & toggle" }],
-    design: [{ file: "app/templates/admin/users.html", start: 1, end: 100, label: "Admin user directory table" }],
+    design: [
+      { file: "app/templates/admin/users.html", start: 1, end: 100, label: "Admin user directory HTML" },
+      { file: "app/static/css/styles.css", start: 813, end: 846, label: "Admin directory table CSS" },
+    ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 443, end: 450, label: "test_story_29" }],
-    frontend_state: [{ file: "app/static/js/app.js", start: 464, end: 495, label: "data-api-user-toggle instant badge" }],
+    frontend_state: [{ file: "app/static/js/app.js", start: 544, end: 575, label: "data-api-user-toggle instant badge JS" }],
     bdd: [
       { file: "features/stories_26_30_employer_admin.feature", start: 42, end: 51, label: "@story_29 scenario" },
       { file: "features/steps/jobmart_steps.py", start: 371, end: 379, label: "step_deactivate_user" },
@@ -471,9 +590,12 @@ const STORY_MATRIX = [
       { file: "schema.sql", start: 162, end: 172, label: "audit_logs table" },
       { file: "app/routes/admin_routes.py", start: 114, end: 130, label: "/api/admin/moderation & moderate" },
     ],
-    design: [{ file: "app/templates/admin/moderation_logs.html", start: 1, end: 104, label: "Moderation & audit logs table" }],
+    design: [
+      { file: "app/templates/admin/moderation_logs.html", start: 1, end: 104, label: "Moderation & audit logs HTML" },
+      { file: "app/static/css/styles.css", start: 813, end: 846, label: "Audit log table & status CSS" },
+    ],
     tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 453, end: 462, label: "test_story_30" }],
-    frontend_state: [{ file: "app/static/js/app.js", start: 530, end: 563, label: "data-api-job-moderate live badge" }],
+    frontend_state: [{ file: "app/static/js/app.js", start: 610, end: 645, label: "data-api-job-moderate live badge JS" }],
     bdd: [
       { file: "features/stories_26_30_employer_admin.feature", start: 53, end: 58, label: "@story_30 scenario" },
       { file: "features/steps/jobmart_steps.py", start: 382, end: 390, label: "step_moderate_first" },
@@ -590,13 +712,13 @@ function runUnitTests() {
 function renderHtml() {
   const storyItems = STORY_MATRIX.map(
     (st) => `
-      <button type="button" class="sidebar-link story-pick-btn" data-story-id="${st.id}" style="width:100%; border:none; background:transparent; text-align:left; cursor:pointer;">
-        <span><strong>#${st.id}</strong> ${st.title}</span>
+      <button type="button" class="sidebar-link story-pick-btn" data-story-id="${st.id}" data-story-title="${st.title.toLowerCase()}" style="width:100%; border:none; background:transparent; text-align:left; cursor:pointer;">
+        <span><strong class="tabular">${String(st.id).padStart(2, "0")}.</strong> ${st.title}</span>
       </button>`
   ).join("");
 
   return `<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -604,62 +726,130 @@ function renderHtml() {
     <meta name="description" content="Your Career. Our Priority. Explainable two-way job and candidate matching platform for early-career technical roles in Nepal." />
     <meta property="og:title" content="Jobmart Nepal — Explainable AI Job Marketplace" />
     <meta property="og:description" content="Your Career. Our Priority. Explainable two-way job and candidate matching platform for early-career technical roles in Nepal." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/static/css/styles.css" />
   </head>
   <body>
     <header class="site-header">
       <div class="container header-inner">
         <a href="/" class="brand">
-          <span class="brand-mark">JN</span>
+          <span class="brand-mark" aria-hidden="true">JN</span>
           <span>Jobmart Nepal</span>
-          <span class="brand-tag">Your Career. Our Priority.</span>
         </a>
+        <nav class="nav-links" aria-label="Workspace sections">
+          <a href="#story-code-explorer" class="nav-link">30-Story Explorer</a>
+          <a href="#folder-explorer" class="nav-link">Folder Tree</a>
+          <a href="#matching-sandbox" class="nav-link">Live Match Engine</a>
+          <a href="#unit-tests" class="nav-link">TDD Verification</a>
+        </nav>
         <div class="header-actions">
-          <button id="theme-toggle" type="button" class="btn btn-ghost btn-sm" aria-pressed="false">Dark mode</button>
-          <a href="#story-code-explorer" class="btn btn-secondary btn-sm">30-Story Code</a>
-          <a href="#folder-explorer" class="btn btn-primary btn-sm">Folder Structure</a>
+          <button id="theme-toggle" type="button" class="btn btn-secondary btn-sm" aria-pressed="false">Dark mode</button>
         </div>
       </div>
     </header>
 
     <section class="hero">
-      <div class="container">
-        <span class="hero-eyebrow">ST4005CMD Integrative Project &middot; AI 40A Group 5</span>
-        <h1 class="hero-title">Explainable Two-Way Career Matching</h1>
-        <p class="hero-subtitle">
-          Complete OOP Python Flask + MySQL (<code>flask_crud</code>) MVC codebase in <code>FlaskApp-OOP/</code>.
-          Inspect every folder, explore the 5 required layers for all 30 user stories, and run the live Python matching engine &amp; unit tests below.
-        </p>
+      <div class="container hero-split">
+        <div style="display:flex; flex-direction:column; justify-content:center;">
+          <span class="hero-eyebrow">ST4005CMD Integrative Project &middot; AI 40A Group 5 &middot; Your Career. Our Priority.</span>
+          <h1 class="hero-title">Explainable Two-Way Career Matching</h1>
+          <p class="hero-subtitle">
+            Complete OOP Python Flask + MySQL (<code>flask_crud</code>) MVC architecture inside <code>FlaskApp-OOP/</code>.
+            Inspect all 30 user stories across Backend, Design (HTML + CSS), TDD, Frontend State (JS), and BDD, or test the Python matching engine live below.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
+            <a href="#story-code-explorer" class="btn btn-amber">Explore 30 User Stories</a>
+            <a href="#matching-sandbox" class="btn btn-secondary" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.24);">Run Live Python Match</a>
+          </div>
+        </div>
+
+        <div class="hero-showcase">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem;">
+            <div>
+              <div style="font-size:0.78rem; color:#fde68a; font-weight:600;">Architecture Overview</div>
+              <h2 style="margin:0.2rem 0 0; font-size:1.15rem; color:#ffffff;">5 Layers Per User Story</h2>
+            </div>
+            <span class="tabular" style="font-family:var(--font-display); font-size:1.4rem; font-weight:800; color:#34d399;">30 &times; 5</span>
+          </div>
+          <div style="display:grid; gap:0.65rem; font-size:0.84rem;">
+            <div>
+              <div style="display:flex; justify-content:space-between;"><span>01. Backend (MySQL + OOP Routes/Controllers)</span><span class="tabular">100%</span></div>
+              <div class="hero-showcase-bar"><div class="hero-showcase-fill" style="width:100%;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between;"><span>02. Frontend Design (Jinja2 HTML + styles.css)</span><span class="tabular">100%</span></div>
+              <div class="hero-showcase-bar"><div class="hero-showcase-fill" style="width:100%;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between;"><span>03. TDD Testing (Unit &amp; Integration Suites)</span><span class="tabular">100%</span></div>
+              <div class="hero-showcase-bar"><div class="hero-showcase-fill" style="width:100%;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between;"><span>04. Frontend State (Vanilla app.js + CSRF API)</span><span class="tabular">100%</span></div>
+              <div class="hero-showcase-bar"><div class="hero-showcase-fill" style="width:100%;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between;"><span>05. BDD Scenarios (Behave Feature + Steps)</span><span class="tabular">100%</span></div>
+              <div class="hero-showcase-bar"><div class="hero-showcase-fill" style="width:100%;"></div></div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <main class="container section" style="display:grid; gap:1.5rem;">
+    <section class="section" style="padding-bottom:0;">
+      <div class="container">
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-value">30 Stories</div>
+            <div class="kpi-label">Auth, Profiles, Jobs, Matching, Admin</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value">HTML + CSS + JS</div>
+            <div class="kpi-label">Responsive templates, styles.css &amp; app.js linked per story</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value">5 Dimensions</div>
+            <div class="kpi-label">Skills 40 · Exp 20 · Edu 15 · Loc 15 · Pref 10</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value">3 Modes</div>
+            <div class="kpi-label">Rules baseline, MiniLM semantic, ESCO/O*NET hybrid</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="container section" style="display:grid; gap:1.75rem;">
       <section id="story-code-explorer" class="card">
         <div class="card-header">
           <div>
             <h2 style="margin:0;">30-Story &times; 5-Layer Code Explorer</h2>
-            <p class="form-hint" style="margin:0.25rem 0 0;">Pick any story (1–30) and switch between Backend (DB &amp; API), Frontend (Design), TDD Testing, Frontend (API Integration &amp; State), and BDD Testing.</p>
+            <p class="form-hint" style="margin:0.25rem 0 0;">Select any story (1–30) and switch across Backend, Frontend Design (HTML &amp; CSS), TDD, Frontend State (JS), and BDD.</p>
           </div>
+          <input id="story-filter" type="search" class="form-control" style="max-width:260px;" placeholder="Filter stories (e.g. Match, CV, Admin)..." aria-label="Filter user stories" />
         </div>
 
         <div class="workspace-layout" style="padding:0;">
-          <aside class="sidebar" style="max-height:540px; overflow-y:auto;">
-            <div class="sidebar-title">User Stories (1–30)</div>
+          <aside class="sidebar" style="max-height:560px; overflow-y:auto;">
+            <div class="sidebar-title">User Stories (01–30)</div>
             ${storyItems}
           </aside>
 
           <div style="display:grid; gap:1rem; min-width:0;">
-            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.5rem; align-items:center;">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.75rem; align-items:center;">
               <div>
                 <h3 id="active-story-heading" style="margin:0;">Story #1: Registration</h3>
                 <div id="active-story-summary" class="form-hint"></div>
               </div>
-              <div id="layer-tabs" style="display:flex; flex-wrap:wrap; gap:0.4rem;">
+              <div id="layer-tabs" class="explorer-tabs">
                 <button type="button" class="btn btn-primary btn-sm layer-tab" data-layer="backend">1. Backend (DB &amp; API)</button>
-                <button type="button" class="btn btn-secondary btn-sm layer-tab" data-layer="design">2. Frontend (Design)</button>
-                <button type="button" class="btn btn-secondary btn-sm layer-tab" data-layer="tdd">3. TDD Testing</button>
-                <button type="button" class="btn btn-secondary btn-sm layer-tab" data-layer="frontend_state">4. Frontend (API &amp; State)</button>
-                <button type="button" class="btn btn-secondary btn-sm layer-tab" data-layer="bdd">5. BDD Testing</button>
+                <button type="button" class="btn btn-ghost btn-sm layer-tab" data-layer="design">2. Design (HTML + CSS)</button>
+                <button type="button" class="btn btn-ghost btn-sm layer-tab" data-layer="tdd">3. TDD Testing</button>
+                <button type="button" class="btn btn-ghost btn-sm layer-tab" data-layer="frontend_state">4. State (JS + API)</button>
+                <button type="button" class="btn btn-ghost btn-sm layer-tab" data-layer="bdd">5. BDD Testing</button>
               </div>
             </div>
             <div id="story-code-panels" style="display:grid; gap:1rem;"></div>
@@ -670,29 +860,38 @@ function renderHtml() {
       <section id="folder-explorer" class="card">
         <div class="card-header">
           <div>
-            <h2 style="margin:0;">FlaskApp-OOP/ Folder Structure &amp; File Viewer</h2>
+            <h2 style="margin:0;">FlaskApp-OOP/ Folder Structure &amp; Source Viewer</h2>
             <p class="form-hint" style="margin:0.25rem 0 0;">Click any file in the project tree to inspect its full source code.</p>
           </div>
+          <button id="copy-full-file-btn" type="button" class="btn btn-secondary btn-sm">Copy File</button>
         </div>
         <div class="workspace-layout" style="padding:0;">
-          <aside id="tree-container" class="sidebar" style="max-height:480px; overflow-y:auto; font-family:var(--font-mono); font-size:0.82rem;"></aside>
+          <aside id="tree-container" class="sidebar" style="max-height:500px; overflow-y:auto; font-family:var(--font-mono); font-size:0.82rem;"></aside>
           <div style="min-width:0;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
-              <strong id="viewer-filename" style="font-family:var(--font-mono);">Select a file...</strong>
-              <span id="viewer-lines" class="badge badge-neutral"></span>
+            <div class="code-panel">
+              <div class="code-panel-head">
+                <strong id="viewer-filename" style="font-family:var(--font-mono);">Select a file...</strong>
+                <span id="viewer-lines" class="badge badge-neutral tabular"></span>
+              </div>
+              <pre id="viewer-code" class="code-pre" style="max-height:460px;"></pre>
             </div>
-            <pre id="viewer-code" style="background:var(--surface-alt); border:1px solid var(--border); padding:1rem; border-radius:var(--radius-sm); max-height:440px; overflow:auto; font-family:var(--font-mono); font-size:0.8rem; margin:0;"></pre>
           </div>
         </div>
       </section>
 
-      <section class="card">
+      <section id="matching-sandbox" class="card">
         <div class="card-header">
           <div>
             <h2 style="margin:0;">Live Python 5-Dimension Matching Sandbox</h2>
-            <p class="form-hint" style="margin:0.25rem 0 0;">Runs <code>FlaskApp-OOP/app/matching/explain.py</code> directly with Python 3.11.</p>
+            <p class="form-hint" style="margin:0.25rem 0 0;">Executes <code>FlaskApp-OOP/app/matching/explain.py</code> directly with Python 3.11.</p>
           </div>
           <div id="score-ring-wrap" class="match-widget"></div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+          <button type="button" class="btn btn-secondary btn-sm preset-btn" data-cand="Python, Django, MySQL, Docker" data-job="Python, Django, MySQL, Docker" data-exp="2" data-mode="hybrid">Preset: Strong Fit</button>
+          <button type="button" class="btn btn-secondary btn-sm preset-btn" data-cand="Python, Flask, PostgreSQL" data-job="Python, Django, Docker" data-exp="1" data-mode="hybrid">Preset: ESCO/O*NET Partial</button>
+          <button type="button" class="btn btn-secondary btn-sm preset-btn" data-cand="HTML, CSS" data-job="Python, FastAPI, Docker, PyTorch" data-exp="0" data-mode="hybrid">Preset: Skill Gap</button>
         </div>
 
         <form id="match-form" class="form-grid">
@@ -727,7 +926,7 @@ function renderHtml() {
         <div id="match-output" class="match-breakdown" hidden></div>
       </section>
 
-      <section class="card">
+      <section id="unit-tests" class="card">
         <div class="card-header">
           <div>
             <h2 style="margin:0;">TDD Unit Suite Verification</h2>
@@ -735,9 +934,16 @@ function renderHtml() {
           </div>
           <button id="run-tests-btn" type="button" class="btn btn-primary btn-sm">Run Python Unit Tests</button>
         </div>
-        <pre id="test-output" class="empty-state" style="text-align:left; font-family:var(--font-mono); font-size:0.82rem; overflow-x:auto; margin:0;">Click "Run Python Unit Tests" to execute the matching &amp; validation tests live.</pre>
+        <pre id="test-output" class="code-pre" style="border-radius:var(--radius-sm); min-height:90px;">Click "Run Python Unit Tests" to execute the matching &amp; validation tests live.</pre>
       </section>
     </main>
+
+    <footer class="site-footer">
+      <div class="container" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:1rem;">
+        <div><strong>Jobmart Nepal</strong> — Your Career. Our Priority. (ST4005CMD AI 40A Group 5)</div>
+        <div>OOP Flask + MySQL (flask_crud) &middot; Jinja2 HTML + styles.css + app.js</div>
+      </div>
+    </footer>
 
     <script>
       (function () {
@@ -748,6 +954,7 @@ function renderHtml() {
           themeBtn.addEventListener("click", function () {
             const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
             root.setAttribute("data-theme", next);
+            themeBtn.setAttribute("aria-pressed", next === "dark" ? "true" : "false");
             themeBtn.textContent = next === "dark" ? "Light mode" : "Dark mode";
           });
         }
@@ -756,7 +963,16 @@ function renderHtml() {
           return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         }
 
-        // 30-story x 5-layer code viewer
+        function fileExtTag(filePath) {
+          if (filePath.endsWith(".css")) return "CSS";
+          if (filePath.endsWith(".js")) return "JS";
+          if (filePath.endsWith(".html")) return "HTML";
+          if (filePath.endsWith(".py")) return "PYTHON";
+          if (filePath.endsWith(".sql")) return "SQL";
+          if (filePath.endsWith(".feature")) return "BDD";
+          return "FILE";
+        }
+
         let activeStoryId = 1;
         let activeLayer = "backend";
 
@@ -770,7 +986,7 @@ function renderHtml() {
           });
           document.querySelectorAll(".layer-tab").forEach(b => {
             const on = b.getAttribute("data-layer") === activeLayer;
-            b.className = "btn btn-sm layer-tab " + (on ? "btn-primary" : "btn-secondary");
+            b.className = "btn btn-sm layer-tab " + (on ? "btn-primary" : "btn-ghost");
           });
 
           const panels = document.getElementById("story-code-panels");
@@ -781,17 +997,32 @@ function renderHtml() {
             const res = await fetch("/api/preview/file?path=" + encodeURIComponent(ref.file) + "&start=" + ref.start + "&end=" + ref.end);
             const data = await res.json();
             if (!res.ok) return "<div class='toast toast-error'>Could not load " + esc(ref.file) + "</div>";
+            const ext = fileExtTag(ref.file);
             return (
-              "<div style='border:1px solid var(--border); border-radius:var(--radius-sm); overflow:hidden;'>" +
-              "<div style='display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0.75rem; background:var(--surface-alt); border-bottom:1px solid var(--border);'>" +
-              "<span><strong>" + esc(ref.label) + "</strong> &mdash; <code>FlaskApp-OOP/" + esc(ref.file) + "</code> (L" + data.start + "–L" + data.end + ")</span>" +
+              "<div class='code-panel'>" +
+              "<div class='code-panel-head'>" +
+              "<span><span class='badge badge-indigo' style='margin-right:0.45rem;'>" + ext + "</span><strong>" + esc(ref.label) + "</strong> &middot; <code>FlaskApp-OOP/" + esc(ref.file) + "</code> <span class='tabular'>(L" + data.start + "–L" + data.end + ")</span></span>" +
+              "<div style='display:flex; gap:0.35rem;'>" +
+              "<button type='button' class='btn btn-secondary btn-sm copy-snippet-btn'>Copy</button>" +
               "<button type='button' class='btn btn-ghost btn-sm open-full-file' data-file='" + esc(ref.file) + "'>Full file</button>" +
               "</div>" +
-              "<pre style='margin:0; padding:0.75rem; overflow-x:auto; font-family:var(--font-mono); font-size:0.78rem; max-height:320px;'>" + esc(data.content) + "</pre>" +
+              "</div>" +
+              "<pre class='code-pre'>" + esc(data.content) + "</pre>" +
               "</div>"
             );
           }));
           panels.innerHTML = blocks.join("");
+
+          panels.querySelectorAll(".copy-snippet-btn").forEach(btn => {
+            btn.addEventListener("click", async () => {
+              const pre = btn.closest(".code-panel")?.querySelector("pre");
+              if (!pre || !navigator.clipboard) return;
+              await navigator.clipboard.writeText(pre.textContent || "");
+              const orig = btn.textContent;
+              btn.textContent = "Copied";
+              setTimeout(() => { btn.textContent = orig; }, 1200);
+            });
+          });
           panels.querySelectorAll(".open-full-file").forEach(btn => {
             btn.addEventListener("click", () => {
               openFullFile(btn.getAttribute("data-file"));
@@ -812,25 +1043,54 @@ function renderHtml() {
             loadStoryCode();
           });
         });
+
+        const storyFilter = document.getElementById("story-filter");
+        if (storyFilter) {
+          storyFilter.addEventListener("input", () => {
+            const q = storyFilter.value.trim().toLowerCase();
+            document.querySelectorAll(".story-pick-btn").forEach(b => {
+              const id = b.getAttribute("data-story-id") || "";
+              const title = b.getAttribute("data-story-title") || "";
+              const match = !q || title.includes(q) || id === q;
+              b.style.display = match ? "flex" : "none";
+            });
+          });
+        }
+
         loadStoryCode();
 
         // Folder tree + full file viewer
+        let currentFullText = "";
         async function openFullFile(relPath) {
           const res = await fetch("/api/preview/file?path=" + encodeURIComponent(relPath));
           const data = await res.json();
           if (!res.ok) return;
+          currentFullText = data.content || "";
           document.getElementById("viewer-filename").textContent = "FlaskApp-OOP/" + data.path;
           document.getElementById("viewer-lines").textContent = data.totalLines + " lines";
-          document.getElementById("viewer-code").textContent = data.content;
+          document.getElementById("viewer-code").textContent = currentFullText;
+          document.querySelectorAll(".tree-file-btn").forEach(b => {
+            b.classList.toggle("is-active", b.getAttribute("data-file") === relPath);
+          });
+        }
+
+        const copyFullBtn = document.getElementById("copy-full-file-btn");
+        if (copyFullBtn) {
+          copyFullBtn.addEventListener("click", async () => {
+            if (!currentFullText || !navigator.clipboard) return;
+            await navigator.clipboard.writeText(currentFullText);
+            copyFullBtn.textContent = "Copied";
+            setTimeout(() => { copyFullBtn.textContent = "Copy File"; }, 1200);
+          });
         }
 
         function renderTreeNodes(nodes, depth) {
           return nodes.map(n => {
             const pad = depth * 12;
             if (n.type === "dir") {
-              return "<div style='padding:2px 4px 2px " + pad + "px; font-weight:700; color:var(--primary);'>" + esc(n.name) + "/</div>" + renderTreeNodes(n.children || [], depth + 1);
+              return "<div class='tree-dir' style='padding-left:" + (pad + 4) + "px;'>" + esc(n.name) + "/</div>" + renderTreeNodes(n.children || [], depth + 1);
             }
-            return "<button type='button' class='sidebar-link tree-file-btn' data-file='" + esc(n.path) + "' style='width:100%; border:none; background:transparent; text-align:left; cursor:pointer; padding:2px 6px 2px " + pad + "px; font-family:inherit; font-size:0.8rem;'>" + esc(n.name) + "</button>";
+            return "<button type='button' class='sidebar-link tree-file-btn' data-file='" + esc(n.path) + "' style='width:100%; border:none; background:transparent; text-align:left; cursor:pointer; padding:3px 8px 3px " + (pad + 6) + "px; font-family:inherit; font-size:0.8rem;'>" + esc(n.name) + "</button>";
           }).join("");
         }
 
@@ -840,13 +1100,23 @@ function renderHtml() {
           box.querySelectorAll(".tree-file-btn").forEach(btn => {
             btn.addEventListener("click", () => openFullFile(btn.getAttribute("data-file")));
           });
-          openFullFile("README.md");
+          openFullFile("app/static/css/styles.css");
         });
 
         // Live Python match sandbox
         const form = document.getElementById("match-form");
         const out = document.getElementById("match-output");
         const ringWrap = document.getElementById("score-ring-wrap");
+
+        document.querySelectorAll(".preset-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.getElementById("cand-skills").value = btn.getAttribute("data-cand") || "";
+            document.getElementById("job-skills").value = btn.getAttribute("data-job") || "";
+            document.getElementById("cand-exp").value = btn.getAttribute("data-exp") || "1";
+            document.getElementById("match-mode").value = btn.getAttribute("data-mode") || "hybrid";
+            runMatch();
+          });
+        });
 
         async function runMatch() {
           const candSkills = document.getElementById("cand-skills").value.split(",").map(s => s.trim()).filter(Boolean);
@@ -889,7 +1159,7 @@ function renderHtml() {
             '<div class="match-ring-btn">' +
             '<svg class="match-ring-svg" viewBox="0 0 44 44"><circle class="match-ring-bg" cx="22" cy="22" r="18"></circle>' +
             '<circle class="match-ring-fg ' + (data.total >= 75 ? 'is-high' : 'is-mid') + '" cx="22" cy="22" r="18" stroke-dasharray="113.1" stroke-dashoffset="' + offset + '"></circle></svg>' +
-            '<div><strong>' + data.total + '/100</strong><div style="font-size:0.75rem;color:var(--text-muted);">' + esc(mode) + '</div></div></div>';
+            '<div><strong class="tabular">' + data.total + '/100</strong><div style="font-size:0.75rem;color:var(--text-muted);">' + esc(mode) + '</div></div></div>';
 
           const expObj = data.explanation || {};
           const reasons = expObj.reasons || {};
