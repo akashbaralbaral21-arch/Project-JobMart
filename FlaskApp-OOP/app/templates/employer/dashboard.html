@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% from "macros/ui.html" import role_sidebar %}
+{% block title %}Employer Dashboard — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container workspace-layout">
+  {{ role_sidebar('employer', 'dashboard') }}
+
+  <div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Open Roles</div>
+        <div class="stat-value tabular">{{ stats.open_jobs }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Postings</div>
+        <div class="stat-value tabular">{{ stats.total_jobs }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Applicants</div>
+        <div class="stat-value tabular">{{ stats.total_applicants }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Shortlisted / Interview</div>
+        <div class="stat-value tabular">{{ stats.shortlisted_count + stats.interview_count }}</div>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h1 style="margin:0;">{% if company %}{{ company.name }} — {% endif %}Job Postings</h1>
+          <p style="margin:0.25rem 0 0; color:var(--text-muted);">Create, edit, close, or rank applicants on your open roles.</p>
+        </div>
+        <a href="{{ url_for('jobs.create_job') }}" class="btn btn-primary">Post New Job</a>
+      </div>
+
+      {% if not company %}
+        <div class="toast toast-warning">
+          <span>Complete your company profile before posting your first job.</span>
+          <a href="{{ url_for('profile.employer_company') }}" class="btn btn-primary btn-sm">Setup Company</a>
+        </div>
+      {% elif jobs %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Role</th>
+                <th>Location & Type</th>
+                <th>Status</th>
+                <th>Applicants</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for job in jobs %}
+                <tr>
+                  <td>
+                    <strong><a href="{{ url_for('jobs.job_detail', job_id=job.id) }}">{{ job.title }}</a></strong>
+                  </td>
+                  <td>{{ job.location }} &middot; {{ job.type }}</td>
+                  <td>
+                    <span class="badge {% if job.status=='open' %}badge-success{% else %}badge-neutral{% endif %}">{{ job.status|title }}</span>
+                  </td>
+                  <td class="tabular">
+                    <a href="{{ url_for('applications.employer_applicants', job_id=job.id) }}" class="btn btn-secondary btn-sm">
+                      Rank & View ({{ job.applicant_count }})
+                    </a>
+                  </td>
+                  <td>
+                    <div style="display:flex; flex-wrap:wrap; gap:0.35rem;">
+                      <a href="{{ url_for('jobs.edit_job', job_id=job.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                      <form method="post" action="{{ url_for('jobs.change_status', job_id=job.id) }}">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="status" value="{{ 'closed' if job.status=='open' else 'open' }}">
+                        <button type="submit" class="btn btn-ghost btn-sm">{{ 'Close' if job.status=='open' else 'Reopen' }}</button>
+                      </form>
+                      <form method="post" action="{{ url_for('jobs.delete_job', job_id=job.id) }}" data-confirm="Delete '{{ job.title }}' permanently?">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <p>You haven't posted any jobs yet.</p>
+          <a href="{{ url_for('jobs.create_job') }}" class="btn btn-primary">Post Your First Job</a>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

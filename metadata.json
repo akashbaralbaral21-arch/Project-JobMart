@@ -1,0 +1,6 @@
+{
+  "name": "Jobmart Nepal — Explainable AI Job Marketplace",
+  "description": "Your Career. Our Priority. Explainable two-way job and candidate matching platform for early-career technical roles in Nepal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

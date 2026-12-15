@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ app_name }} — {{ app_tagline }}{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <span class="hero-eyebrow">Explainable Two-Way Tech Hiring in Nepal</span>
+    <h1 class="hero-title">Transparent matching for early-career CS & AI talent.</h1>
+    <p class="hero-subtitle">
+      Every match score breaks down exact, semantic, and ESCO/O*NET skill coverage alongside experience, education, location, and preferences — never a black box.
+    </p>
+
+    <form class="hero-search" method="get" action="{{ url_for('jobs.list_jobs') }}">
+      <div>
+        <label for="hero-q" class="sr-only">Job title, skill, or company</label>
+        <input id="hero-q" name="q" type="search" class="form-control" placeholder="Search role, skill (e.g. Python, React), or company...">
+      </div>
+      <div>
+        <label for="hero-loc" class="sr-only">Location</label>
+        <select id="hero-loc" name="location" class="form-control">
+          <option value="">All Nepal locations</option>
+          {% for loc in locations %}
+            <option value="{{ loc }}">{{ loc }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-amber">Search Jobs</button>
+    </form>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="card-header">
+      <div>
+        <h2 style="margin:0;">Featured Opportunities</h2>
+        <p style="margin:0.25rem 0 0; color:var(--text-muted);">Live open roles published by verified employers on Jobmart Nepal.</p>
+      </div>
+      <a href="{{ url_for('jobs.list_jobs') }}" class="btn btn-secondary">View all open jobs</a>
+    </div>
+
+    {% if featured_jobs %}
+      <div class="grid-cards grid-cards-2">
+        {% for job in featured_jobs %}
+          <article class="card">
+            <div style="display:flex; justify-content:space-between; gap:0.75rem; align-items:flex-start;">
+              <div>
+                <h3 style="margin:0 0 0.25rem; font-size:1.1rem;">
+                  <a href="{{ url_for('jobs.job_detail', job_id=job.id) }}">{{ job.title }}</a>
+                </h3>
+                <div style="font-weight:600; font-size:0.92rem;">{{ job.company_name }}</div>
+              </div>
+              <span class="badge badge-success">{{ job.status|title }}</span>
+            </div>
+            <div class="meta-inline" style="margin:0.6rem 0;">
+              <span>{{ job.location }}</span> &middot;
+              <span>{{ job.type }}</span> &middot;
+              <span>{{ job.min_experience }}+ yrs exp</span> &middot;
+              <span>{{ job.salary }}</span>
+            </div>
+            {% if job.skills %}
+              <div style="display:flex; flex-wrap:wrap; gap:0.35rem; margin-top:0.5rem;">
+                {% for s in job.skills[:5] %}
+                  <span class="badge badge-indigo">{{ s.name }}</span>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state card">
+        <p style="margin:0 0 0.75rem;">No open roles have been published yet.</p>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Register as an Employer or Seeker</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,220 @@
+"""Authentication, tokens, RBAC decorators, and password management (Stories 1-6)."""
+
+import hashlib
+import re
+import secrets
+import smtplib
+from datetime import datetime, timedelta
+from email.message import EmailMessage
+from functools import wraps
+from typing import Any, Callable, Dict, Optional, Tuple
+
+from flask import current_app, flash, g, jsonify, redirect, request, session, url_for
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from app.models.admin_model import AdminModel
+from app.models.user_model import UserModel
+
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def hash_token(raw_token: str) -> str:
+    return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+
+
+def login_required(view_fn: Callable) -> Callable:
+    """Require an active authenticated user in session."""
+
+    @wraps(view_fn)
+    def wrapped(*args, **kwargs):
+        if not getattr(g, "current_user", None):
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "Authentication required."}), 401
+            flash("Please log in to continue.", "warning")
+            return redirect(url_for("auth.login", next=request.full_path))
+        return view_fn(*args, **kwargs)
+
+    return wrapped
+
+
+def role_required(*roles: str) -> Callable:
+    """Enforce role-based access control (Story 5)."""
+
+    def decorator(view_fn: Callable) -> Callable:
+        @wraps(view_fn)
+        def wrapped(*args, **kwargs):
+            user = getattr(g, "current_user", None)
+            if not user:
+                if request.path.startswith("/api/"):
+                    return jsonify({"error": "Authentication required."}), 401
+                flash("Please log in to continue.", "warning")
+                return redirect(url_for("auth.login", next=request.full_path))
+            if user.get("role") not in roles:
+                if request.path.startswith("/api/"):
+                    return jsonify({"error": "Forbidden: insufficient role permissions."}), 403
+                return redirect(url_for("auth.forbidden_notice")), 403
+            return view_fn(*args, **kwargs)
+
+        return wrapped
+
+    return decorator
+
+
+class AuthController:
+    """Business logic for Stories 1-6."""
+
+    def __init__(self, db) -> None:
+        self.db = db
+        self.users = UserModel(db)
+        self.admin = AdminModel(db)
+
+    @staticmethod
+    def _send_email_or_log(to_email: str, subject: str, body: str) -> None:
+        cfg = current_app.config
+        mail_server = (cfg.get("MAIL_SERVER") or "").strip()
+        if mail_server:
+            try:
+                msg = EmailMessage()
+                msg["Subject"] = subject
+                msg["From"] = cfg.get("MAIL_SENDER", "noreply@jobmartnepal.org")
+                msg["To"] = to_email
+                msg.set_content(body)
+                with smtplib.SMTP(mail_server, int(cfg.get("MAIL_PORT", 587)), timeout=10) as smtp:
+                    if cfg.get("MAIL_USE_TLS", True):
+                        smtp.starttls()
+                    if cfg.get("MAIL_USERNAME") and cfg.get("MAIL_PASSWORD"):
+                        smtp.login(cfg["MAIL_USERNAME"], cfg["MAIL_PASSWORD"])
+                    smtp.send_message(msg)
+                return
+            except Exception as exc:
+                current_app.logger.warning("SMTP dispatch failed (%s); logging link.", exc)
+        current_app.logger.info("[DEV EMAIL] To: %s | %s\n%s", to_email, subject, body)
+
+    def register(
+        self,
+        name: str,
+        email: str,
+        password: str,
+        role: str,
+    ) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
+        clean_name = (name or "").strip()
+        clean_email = (email or "").strip().lower()
+        clean_role = role if role in {"seeker", "employer"} else ""
+
+        if len(clean_name) < 2:
+            return False, "Full name must be at least 2 characters.", None
+        if not EMAIL_RE.match(clean_email):
+            return False, "Please enter a valid email address.", None
+        if len(password or "") < 8:
+            return False, "Password must be at least 8 characters long.", None
+        if not clean_role:
+            return False, "Role must be either Job Seeker or Employer.", None
+        if self.users.find_by_email(clean_email):
+            return False, "An account with this email already exists.", None
+
+        pw_hash = generate_password_hash(password)
+        user_id = self.users.create_user(clean_name, clean_email, pw_hash, clean_role, verified=0)
+
+        raw_token = secrets.token_urlsafe(32)
+        expires_at = datetime.utcnow() + timedelta(
+            hours=int(current_app.config.get("VERIFY_TOKEN_EXPIRY_HOURS", 24))
+        )
+        self.users.create_token(user_id, "verify", hash_token(raw_token), expires_at)
+
+        verify_url = url_for("auth.verify_email", token=raw_token, _external=True)
+        self._send_email_or_log(
+            clean_email,
+            "Verify your Jobmart Nepal account",
+            f"Welcome to Jobmart Nepal!\nClick to verify your email (valid 24h): {verify_url}",
+        )
+        self.admin.log_action(user_id, "user_registered", f"user:{user_id}", f"role={clean_role}")
+
+        return True, "Account created! Please verify your email link to activate login.", {
+            "user_id": user_id,
+            "verify_token": raw_token,
+            "verify_url": verify_url,
+        }
+
+    def verify_email_token(self, raw_token: str) -> Tuple[bool, str]:
+        if not raw_token:
+            return False, "Verification token is missing."
+        row = self.users.find_valid_token("verify", hash_token(raw_token.strip()))
+        if not row:
+            return False, "This verification link is invalid or has expired."
+        self.users.verify_user(int(row["user_id"]))
+        self.users.mark_token_used(int(row["id"]))
+        self.admin.log_action(int(row["user_id"]), "email_verified", f"user:{row['user_id']}", "")
+        return True, "Your email is verified! You can now log in."
+
+    def login(self, email: str, password: str) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
+        clean_email = (email or "").strip().lower()
+        user = self.users.find_by_email(clean_email)
+        # Uniform error message prevents account enumeration (Story 3)
+        uniform_err = "Invalid email or password."
+
+        if not user or not check_password_hash(user["password_hash"], password or ""):
+            return False, uniform_err, None
+        if not user.get("active"):
+            return False, "This account has been deactivated by an administrator.", None
+        if not user.get("verified"):
+            return False, "Please verify your email address before logging in.", None
+
+        session.clear()
+        session.permanent = True
+        session["user_id"] = int(user["id"])
+        session["role"] = user["role"]
+        session["_csrf_token"] = secrets.token_urlsafe(32)
+        return True, f"Welcome back, {user['name']}.", user
+
+    def request_password_reset(self, email: str) -> Tuple[bool, str, Optional[str]]:
+        clean_email = (email or "").strip().lower()
+        user = self.users.find_by_email(clean_email)
+        generic_msg = (
+            "If an account exists for that email, a single-use password reset link has been sent."
+        )
+        if not user or not user.get("active"):
+            return True, generic_msg, None
+
+        raw_token = secrets.token_urlsafe(32)
+        expires_at = datetime.utcnow() + timedelta(
+            minutes=int(current_app.config.get("RESET_TOKEN_EXPIRY_MINUTES", 30))
+        )
+        self.users.create_token(int(user["id"]), "reset", hash_token(raw_token), expires_at)
+        reset_url = url_for("auth.reset_password", token=raw_token, _external=True)
+        self._send_email_or_log(
+            clean_email,
+            "Jobmart Nepal Password Reset",
+            f"Use this single-use link within 30 minutes to reset your password:\n{reset_url}",
+        )
+        return True, generic_msg, raw_token
+
+    def reset_password_with_token(self, raw_token: str, new_password: str) -> Tuple[bool, str]:
+        if len(new_password or "") < 8:
+            return False, "New password must be at least 8 characters."
+        row = self.users.find_valid_token("reset", hash_token((raw_token or "").strip()))
+        if not row:
+            return False, "Reset link is invalid or has expired."
+        pw_hash = generate_password_hash(new_password)
+        self.users.update_password(int(row["user_id"]), pw_hash)
+        self.users.mark_token_used(int(row["id"]))
+        self.admin.log_action(int(row["user_id"]), "password_reset", f"user:{row['user_id']}", "")
+        return True, "Password updated successfully. Please log in."
+
+    def change_password(
+        self,
+        user_id: int,
+        old_password: str,
+        new_password: str,
+    ) -> Tuple[bool, str]:
+        user = self.users.find_by_id(user_id)
+        if not user:
+            return False, "Account not found."
+        if not check_password_hash(user["password_hash"], old_password or ""):
+            return False, "Current password is incorrect."
+        if len(new_password or "") < 8:
+            return False, "New password must be at least 8 characters."
+        if old_password == new_password:
+            return False, "New password must differ from current password."
+        self.users.update_password(user_id, generate_password_hash(new_password))
+        self.admin.log_action(user_id, "password_changed", f"user:{user_id}", "")
+        return True, "Your password has been updated."
