@@ -41,12 +41,12 @@
                     <span style="font-size:0.84rem; color:var(--text-muted);">{{ j.company_name }} ({{ j.owner_email }})</span>
                   </td>
                   <td>
-                    <span class="badge {% if j.status=='open' %}badge-success{% elif j.status=='removed' %}badge-danger{% else %}badge-neutral{% endif %}">
+                    <span class="badge job-mod-status {% if j.status=='open' %}badge-success{% elif j.status=='removed' %}badge-danger{% else %}badge-neutral{% endif %}">
                       {{ j.status }}
                     </span>
                   </td>
                   <td>
-                    <form method="post" action="{{ url_for('admin.moderate_job', job_id=j.id) }}" style="display:flex; flex-wrap:wrap; gap:0.4rem; align-items:center;">
+                    <form method="post" action="{{ url_for('admin.moderate_job', job_id=j.id) }}" data-api-job-moderate="{{ j.id }}" style="display:flex; flex-wrap:wrap; gap:0.4rem; align-items:center;">
                       <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
                       <input name="reason" type="text" class="form-control" style="width:160px;" placeholder="Reason (logged)">
                       {% if j.status != 'removed' %}

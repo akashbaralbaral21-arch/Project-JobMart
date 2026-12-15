@@ -1,4 +1,4 @@
-"""OOP ProfileRouter Blueprint (Stories 7, 8, 9, 13)."""
+"""OOP ProfileRouter Blueprint (Stories 7, 8, 9, 13 HTML & JSON APIs)."""
 
 from flask import (
     Blueprint,
@@ -29,6 +29,7 @@ class ProfileRouter:
 
     def _register_routes(self) -> None:
         bp = self.blueprint
+        # HTML routes
         bp.add_url_rule("/seeker/profile", view_func=self.seeker_profile, methods=["GET", "POST"])
         bp.add_url_rule("/seeker/skills", view_func=self.add_skill, methods=["POST"])
         bp.add_url_rule(
@@ -39,7 +40,17 @@ class ProfileRouter:
         bp.add_url_rule("/seeker/cv", view_func=self.upload_cv, methods=["POST"])
         bp.add_url_rule("/cv/<int:user_id>", view_func=self.download_cv, methods=["GET"])
         bp.add_url_rule("/employer/company", view_func=self.employer_company, methods=["GET", "POST"])
+
+        # JSON APIs (Stories 7, 8, 9, 13)
+        bp.add_url_rule("/api/seeker/profile", view_func=self.api_seeker_profile, methods=["GET", "POST"])
         bp.add_url_rule("/api/seeker/skills", view_func=self.api_skills, methods=["GET", "POST"])
+        bp.add_url_rule(
+            "/api/seeker/skills/<int:skill_id>",
+            view_func=self.api_delete_skill,
+            methods=["DELETE"],
+        )
+        bp.add_url_rule("/api/seeker/cv", view_func=self.api_upload_cv, methods=["POST"])
+        bp.add_url_rule("/api/employer/company", view_func=self.api_employer_company, methods=["GET", "POST"])
 
     @role_required("seeker")
     def seeker_profile(self):
@@ -124,6 +135,28 @@ class ProfileRouter:
             locations=current_app.config.get("ALLOWED_LOCATIONS", []),
         )
 
+    # --- JSON APIs ---
+
+    @role_required("seeker")
+    def api_seeker_profile(self):
+        ctrl = ProfileController(self._db())
+        uid = int(g.current_user["id"])
+        if request.method == "POST":
+            payload = request.get_json(silent=True) or {}
+            ok, msg = ctrl.save_seeker_profile(
+                user_id=uid,
+                headline=payload.get("headline", ""),
+                education=payload.get("education", "Bachelors"),
+                experience_years=payload.get("experience_years", 0),
+                location=payload.get("location", "Kathmandu"),
+                job_types=payload.get("job_types") or [],
+                min_salary_npr=payload.get("min_salary_npr", 0),
+                remote_preferred=bool(payload.get("remote_preferred", False)),
+            )
+            workspace = ctrl.get_seeker_workspace(uid)
+            return jsonify({"ok": ok, "message": msg, **workspace}), (200 if ok else 400)
+        return jsonify(ctrl.get_seeker_workspace(uid))
+
     @role_required("seeker")
     def api_skills(self):
         ctrl = ProfileController(self._db())
@@ -137,3 +170,39 @@ class ProfileRouter:
             )
             return jsonify({"ok": ok, "message": msg, "skills": ctrl.profiles.get_candidate_skills(uid)}), (200 if ok else 400)
         return jsonify({"skills": ctrl.profiles.get_candidate_skills(uid)})
+
+    @role_required("seeker")
+    def api_delete_skill(self, skill_id: int):
+        ctrl = ProfileController(self._db())
+        uid = int(g.current_user["id"])
+        ok, msg = ctrl.remove_skill(uid, skill_id)
+        return jsonify({"ok": ok, "message": msg, "skills": ctrl.profiles.get_candidate_skills(uid)}), (200 if ok else 404)
+
+    @role_required("seeker")
+    def api_upload_cv(self):
+        ctrl = ProfileController(self._db())
+        uid = int(g.current_user["id"])
+        ok, msg = ctrl.upload_cv(uid, request.files.get("cv_file"))
+        profile = ctrl.profiles.get_candidate_profile(uid)
+        return jsonify({
+            "ok": ok,
+            "message": msg,
+            "cv_filename": profile.get("cv_filename") if profile else None,
+            "download_url": url_for("profile.download_cv", user_id=uid) if ok else None,
+        }), (200 if ok else 400)
+
+    @role_required("employer")
+    def api_employer_company(self):
+        ctrl = ProfileController(self._db())
+        uid = int(g.current_user["id"])
+        if request.method == "POST":
+            payload = request.get_json(silent=True) or {}
+            ok, msg = ctrl.save_company_profile(
+                owner_id=uid,
+                name=payload.get("name", ""),
+                description=payload.get("description", ""),
+                location=payload.get("location", "Kathmandu"),
+                website=payload.get("website", ""),
+            )
+            return jsonify({"ok": ok, "message": msg, "company": ctrl.profiles.get_company_by_owner(uid)}), (200 if ok else 400)
+        return jsonify({"company": ctrl.profiles.get_company_by_owner(uid)})

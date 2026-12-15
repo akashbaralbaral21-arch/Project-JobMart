@@ -49,10 +49,10 @@
                 {% if item.cv_filename %}
                   <a href="{{ url_for('profile.download_cv', user_id=item.user_id) }}" class="btn btn-secondary btn-sm">Download CV</a>
                 {% endif %}
-                <span class="badge badge-indigo">Current: {{ item.status }}</span>
+                <span class="badge badge-indigo app-status-badge">Current: {{ item.status }}</span>
               </div>
 
-              <form method="post" action="{{ url_for('applications.update_status', app_id=item.id) }}" style="display:flex; gap:0.4rem; align-items:center;">
+              <form method="post" action="{{ url_for('applications.update_status', app_id=item.id) }}" style="display:flex; gap:0.4rem; align-items:center;" data-api-app-status="{{ item.id }}">
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
                 <label for="status-{{ item.id }}" class="sr-only">Update status</label>
                 <select id="status-{{ item.id }}" name="status" class="form-control" style="width:auto;">

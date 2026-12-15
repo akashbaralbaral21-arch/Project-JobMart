@@ -1,4 +1,4 @@
-"""OOP MatchingRouter Blueprint (Stories 21, 23-25, 27, 28)."""
+"""OOP MatchingRouter Blueprint (Stories 21, 23-25, 27, 28 HTML & JSON APIs)."""
 
 from flask import (
     Blueprint,
@@ -28,13 +28,8 @@ class MatchingRouter:
 
     def _register_routes(self) -> None:
         bp = self.blueprint
+        # HTML routes
         bp.add_url_rule("/seeker/guidance", view_func=self.skill_guidance, methods=["GET"])
-        bp.add_url_rule("/api/match/<int:job_id>", view_func=self.api_match_job, methods=["GET"])
-        bp.add_url_rule(
-            "/api/employer/jobs/<int:job_id>/rank",
-            view_func=self.api_rank_applicants,
-            methods=["GET"],
-        )
         bp.add_url_rule("/admin/evaluation", view_func=self.admin_evaluation, methods=["GET"])
         bp.add_url_rule(
             "/admin/evaluation/taxonomy",
@@ -44,6 +39,25 @@ class MatchingRouter:
         bp.add_url_rule(
             "/admin/evaluation/pairs",
             view_func=self.import_pairs,
+            methods=["POST"],
+        )
+
+        # JSON APIs (Stories 21, 23-25, 27, 28)
+        bp.add_url_rule("/api/match/<int:job_id>", view_func=self.api_match_job, methods=["GET"])
+        bp.add_url_rule("/api/seeker/guidance", view_func=self.api_skill_guidance, methods=["GET"])
+        bp.add_url_rule(
+            "/api/employer/jobs/<int:job_id>/rank",
+            view_func=self.api_rank_applicants,
+            methods=["GET"],
+        )
+        bp.add_url_rule(
+            "/api/admin/evaluation/taxonomy",
+            view_func=self.api_import_taxonomy,
+            methods=["POST"],
+        )
+        bp.add_url_rule(
+            "/api/admin/evaluation/pairs",
+            view_func=self.api_import_pairs,
             methods=["POST"],
         )
         bp.add_url_rule(
@@ -60,6 +74,14 @@ class MatchingRouter:
         ctrl = MatchingController(self._db())
         guidance = ctrl.get_skill_guidance_for_seeker(int(g.current_user["id"]), mode=mode)
         return render_template("seeker/skills_guidance.html", guidance=guidance, mode=mode)
+
+    @role_required("seeker")
+    def api_skill_guidance(self):
+        mode = request.args.get("mode", "hybrid")
+        if mode not in {"rules", "semantic", "hybrid"}:
+            mode = "hybrid"
+        ctrl = MatchingController(self._db())
+        return jsonify(ctrl.get_skill_guidance_for_seeker(int(g.current_user["id"]), mode=mode))
 
     @role_required("seeker")
     def api_match_job(self, job_id: int):
@@ -115,6 +137,14 @@ class MatchingRouter:
         return redirect(url_for("matching.admin_evaluation"))
 
     @role_required("admin")
+    def api_import_taxonomy(self):
+        payload = request.get_json(silent=True) or {}
+        csv_text = payload.get("csv_text", "")
+        ctrl = MatchingController(self._db())
+        ok, msg, errors = ctrl.import_taxonomy_csv(int(g.current_user["id"]), csv_text)
+        return jsonify({"ok": ok, "message": msg, "warnings": errors}), (200 if ok else 400)
+
+    @role_required("admin")
     def import_pairs(self):
         file_obj = request.files.get("pairs_csv")
         csv_text = ""
@@ -129,6 +159,14 @@ class MatchingRouter:
         if errors:
             flash(f"{len(errors)} row warning(s): {errors[0]}", "warning")
         return redirect(url_for("matching.admin_evaluation"))
+
+    @role_required("admin")
+    def api_import_pairs(self):
+        payload = request.get_json(silent=True) or {}
+        csv_text = payload.get("csv_text", "")
+        ctrl = MatchingController(self._db())
+        ok, msg, errors = ctrl.import_evaluation_pairs_csv(int(g.current_user["id"]), csv_text)
+        return jsonify({"ok": ok, "message": msg, "warnings": errors}), (200 if ok else 400)
 
     @role_required("admin")
     def api_evaluation_report(self):

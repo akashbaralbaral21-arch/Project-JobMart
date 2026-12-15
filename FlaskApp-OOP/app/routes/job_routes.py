@@ -1,4 +1,4 @@
-"""OOP JobRouter Blueprint (Stories 10-12, 17-20, 26)."""
+"""OOP JobRouter Blueprint (Stories 10-12, 17-20, 26 HTML & JSON APIs)."""
 
 from flask import (
     Blueprint,
@@ -31,6 +31,7 @@ class JobRouter:
 
     def _register_routes(self) -> None:
         bp = self.blueprint
+        # HTML routes
         bp.add_url_rule("/jobs", view_func=self.list_jobs, methods=["GET"])
         bp.add_url_rule("/jobs/<int:job_id>", view_func=self.job_detail, methods=["GET"])
         bp.add_url_rule("/jobs/<int:job_id>/save", view_func=self.toggle_save_job, methods=["POST"])
@@ -40,8 +41,16 @@ class JobRouter:
         bp.add_url_rule("/employer/jobs/<int:job_id>/edit", view_func=self.edit_job, methods=["GET", "POST"])
         bp.add_url_rule("/employer/jobs/<int:job_id>/status", view_func=self.change_status, methods=["POST"])
         bp.add_url_rule("/employer/jobs/<int:job_id>/delete", view_func=self.delete_job, methods=["POST"])
+
+        # JSON APIs (Stories 10-12, 17-20, 26)
         bp.add_url_rule("/api/jobs", view_func=self.api_list_jobs, methods=["GET"])
+        bp.add_url_rule("/api/jobs/<int:job_id>", view_func=self.api_job_detail, methods=["GET"])
         bp.add_url_rule("/api/jobs/<int:job_id>/save", view_func=self.api_toggle_save, methods=["POST"])
+        bp.add_url_rule("/api/seeker/saved", view_func=self.api_saved_jobs, methods=["GET"])
+        bp.add_url_rule("/api/employer/dashboard", view_func=self.api_employer_dashboard, methods=["GET"])
+        bp.add_url_rule("/api/employer/jobs", view_func=self.api_create_job, methods=["POST"])
+        bp.add_url_rule("/api/employer/jobs/<int:job_id>", view_func=self.api_update_or_delete_job, methods=["PUT", "DELETE"])
+        bp.add_url_rule("/api/employer/jobs/<int:job_id>/status", view_func=self.api_change_status, methods=["PATCH", "POST"])
 
     def list_jobs(self):
         ctrl = JobController(self._db())
@@ -205,6 +214,8 @@ class JobRouter:
         flash(msg, "success" if ok else "error")
         return redirect(url_for("jobs.employer_dashboard"))
 
+    # --- JSON APIs ---
+
     def api_list_jobs(self):
         ctrl = JobController(self._db())
         data = ctrl.browse_jobs(
@@ -217,6 +228,13 @@ class JobRouter:
         )
         return jsonify(data)
 
+    def api_job_detail(self, job_id: int):
+        ctrl = JobController(self._db())
+        job = ctrl.jobs.get_job_by_id(job_id)
+        if not job or job.get("status") == "removed":
+            return jsonify({"error": "Job not found."}), 404
+        return jsonify({"job": job})
+
     @role_required("seeker")
     def api_toggle_save(self, job_id: int):
         ctrl = JobController(self._db())
@@ -224,6 +242,52 @@ class JobRouter:
         saved = set(ctrl.jobs.get_saved_job_ids(uid))
         if job_id in saved:
             ctrl.jobs.unsave_job(uid, job_id)
-            return jsonify({"saved": False, "job_id": job_id})
+            return jsonify({"ok": True, "saved": False, "job_id": job_id})
         ctrl.jobs.save_job(uid, job_id)
-        return jsonify({"saved": True, "job_id": job_id})
+        return jsonify({"ok": True, "saved": True, "job_id": job_id})
+
+    @role_required("seeker")
+    def api_saved_jobs(self):
+        ctrl = JobController(self._db())
+        jobs = ctrl.jobs.list_saved_jobs(int(g.current_user["id"]))
+        return jsonify({"jobs": jobs})
+
+    @role_required("employer")
+    def api_employer_dashboard(self):
+        summary = ApplicationController(self._db()).get_employer_dashboard_summary(
+            int(g.current_user["id"])
+        )
+        return jsonify(summary)
+
+    @role_required("employer")
+    def api_create_job(self):
+        ctrl = JobController(self._db())
+        payload = request.get_json(silent=True) or {}
+        ok, msg, new_id = ctrl.create_or_update_job(int(g.current_user["id"]), payload)
+        if not ok:
+            return jsonify({"ok": False, "error": msg}), 400
+        return jsonify({"ok": True, "message": msg, "job_id": new_id, "job": ctrl.jobs.get_job_by_id(new_id)}), 201
+
+    @role_required("employer")
+    def api_update_or_delete_job(self, job_id: int):
+        ctrl = JobController(self._db())
+        uid = int(g.current_user["id"])
+        if request.method == "DELETE":
+            ok, msg = ctrl.delete_job(uid, job_id)
+            status = 200 if ok else 403
+            return jsonify({"ok": ok, "message": msg}), status
+        payload = request.get_json(silent=True) or {}
+        ok, msg, _ = ctrl.create_or_update_job(uid, payload, job_id=job_id)
+        if not ok:
+            status = 403 if "Forbidden" in msg else 400
+            return jsonify({"ok": False, "error": msg}), status
+        return jsonify({"ok": True, "message": msg, "job": ctrl.jobs.get_job_by_id(job_id)})
+
+    @role_required("employer")
+    def api_change_status(self, job_id: int):
+        ctrl = JobController(self._db())
+        payload = request.get_json(silent=True) or {}
+        status = payload.get("status", "closed")
+        ok, msg = ctrl.change_job_status(int(g.current_user["id"]), job_id, status)
+        code = 200 if ok else 403
+        return jsonify({"ok": ok, "message": msg, "status": status}), code

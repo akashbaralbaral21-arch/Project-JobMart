@@ -10,7 +10,7 @@
     <h1 style="margin-top:0;">Company Profile</h1>
     <p style="color:var(--text-muted);">Candidates see your company details on every job posting.</p>
 
-    <form method="post" action="{{ url_for('profile.employer_company') }}" class="form-grid" data-loading-form>
+    <form method="post" action="{{ url_for('profile.employer_company') }}" class="form-grid" data-loading-form data-api-company-form>
       <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
 
       <div class="form-group">

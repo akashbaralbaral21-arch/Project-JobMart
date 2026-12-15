@@ -36,7 +36,7 @@
             <a href="{{ url_for('matching.admin_evaluation') }}" class="nav-link">Evaluation</a>
           {% endif %}
           <a href="{{ url_for('applications.notifications') }}" class="nav-link">
-            Alerts{% if unread_notifications > 0 %} <span class="badge badge-warning tabular">{{ unread_notifications }}</span>{% endif %}
+            Alerts <span id="header-unread-badge" class="badge badge-warning tabular" {% if unread_notifications == 0 %}hidden{% endif %}>{{ unread_notifications }}</span>
           </a>
         {% endif %}
       </nav>
@@ -60,9 +60,9 @@
 
   <main id="main-content">
     <div class="container">
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-          <div class="toast-stack" role="status" aria-live="polite">
+      <div id="live-toast-stack" class="toast-stack" role="status" aria-live="polite">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
             {% for category, message in messages %}
               {% set cls = 'toast-success' if category == 'success' else ('toast-warning' if category == 'warning' else 'toast-error') %}
               <div class="toast {{ cls }}">
@@ -70,9 +70,9 @@
                 <button type="button" class="btn btn-ghost btn-sm" data-dismiss-toast aria-label="Dismiss message">Close</button>
               </div>
             {% endfor %}
-          </div>
-        {% endif %}
-      {% endwith %}
+          {% endif %}
+        {% endwith %}
+      </div>
     </div>
 
     {% block content %}{% endblock %}

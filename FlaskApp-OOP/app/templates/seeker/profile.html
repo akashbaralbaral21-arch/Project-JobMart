@@ -12,7 +12,7 @@
       <p style="color:var(--text-muted);">Keep your education, experience, location, and preferences updated for accurate matching.</p>
 
       {% set prefs = profile.preferences if profile and profile.preferences else {} %}
-      <form method="post" action="{{ url_for('profile.seeker_profile') }}" class="form-grid" data-loading-form>
+      <form method="post" action="{{ url_for('profile.seeker_profile') }}" class="form-grid" data-loading-form data-api-profile-form>
         <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
 
         <div class="form-group">
@@ -77,7 +77,7 @@
       <h2 style="margin-top:0;">Skills Management</h2>
       <p style="color:var(--text-muted);">Add or remove technical skills (duplicates are automatically prevented).</p>
 
-      <form method="post" action="{{ url_for('profile.add_skill') }}" style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;" data-loading-form>
+      <form method="post" action="{{ url_for('profile.add_skill') }}" style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;" data-loading-form data-api-skill-form>
         <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
         <label for="skill_name" class="sr-only">Skill name</label>
         <input id="skill_name" name="skill_name" type="text" class="form-control" style="flex:1 1 200px;" placeholder="e.g. Python, Flask, SQL, PyTorch" required>
@@ -90,21 +90,21 @@
         <button type="submit" class="btn btn-primary" data-loading-text="Adding...">Add Skill</button>
       </form>
 
-      {% if skills %}
-        <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+      <div id="skill-chips-container" style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+        {% if skills %}
           {% for s in skills %}
-            <div style="display:inline-flex; align-items:center; gap:0.35rem; padding:0.3rem 0.6rem; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface-alt);">
+            <div class="skill-chip" data-skill-id="{{ s.id }}" style="display:inline-flex; align-items:center; gap:0.35rem; padding:0.3rem 0.6rem; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface-alt);">
               <span><strong>{{ s.name }}</strong> <span style="font-size:0.78rem; color:var(--text-muted);">({{ s.level }})</span></span>
               <form method="post" action="{{ url_for('profile.remove_skill', skill_id=s.id) }}" style="display:inline;">
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
-                <button type="submit" class="btn btn-ghost btn-sm" style="padding:0 0.35rem; min-height:24px;" aria-label="Remove {{ s.name }}">&times;</button>
+                <button type="submit" class="btn btn-ghost btn-sm" style="padding:0 0.35rem; min-height:24px;" data-api-skill-delete="{{ s.id }}" aria-label="Remove {{ s.name }}">&times;</button>
               </form>
             </div>
           {% endfor %}
-        </div>
-      {% else %}
-        <div class="empty-state">No skills added yet. Add at least 3 skills to see personalized job matches.</div>
-      {% endif %}
+        {% else %}
+          <div id="skills-empty-state" class="empty-state" style="width:100%;">No skills added yet. Add at least 3 skills to see personalized job matches.</div>
+        {% endif %}
+      </div>
     </section>
 
     <section class="card">

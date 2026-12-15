@@ -81,16 +81,18 @@
           <a href="{{ url_for('applications.seeker_applications') }}" class="btn btn-secondary btn-sm">View Timeline</a>
         </div>
       {% elif job.status == 'open' %}
-        <form method="post" action="{{ url_for('applications.apply', job_id=job.id) }}" class="form-grid" style="margin-top:1.25rem;" data-loading-form>
-          <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
-          <div class="form-group">
-            <label for="cover_note" class="form-label">Application Cover Note</label>
-            <textarea id="cover_note" name="cover_note" class="form-control" placeholder="Highlight projects, availability, and why this role fits..."></textarea>
-          </div>
-          <div>
-            <button type="submit" class="btn btn-amber" data-loading-text="Submitting...">Submit Application</button>
-          </div>
-        </form>
+        <div id="apply-section-{{ job.id }}">
+          <form method="post" action="{{ url_for('applications.apply', job_id=job.id) }}" class="form-grid" style="margin-top:1.25rem;" data-loading-form data-api-apply-form="{{ job.id }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+            <div class="form-group">
+              <label for="cover_note" class="form-label">Application Cover Note</label>
+              <textarea id="cover_note" name="cover_note" class="form-control" placeholder="Highlight projects, availability, and why this role fits..."></textarea>
+            </div>
+            <div>
+              <button type="submit" class="btn btn-amber" data-loading-text="Submitting...">Submit Application</button>
+            </div>
+          </form>
+        </div>
       {% else %}
         <div class="toast toast-warning" style="margin-top:1rem;">
           <span>This job posting is currently closed to new applications.</span>

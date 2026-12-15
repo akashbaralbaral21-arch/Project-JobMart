@@ -1,10 +1,19 @@
 /**
- * Jobmart Nepal vanilla JS interactions:
- * - Light/dark theme toggle
- * - Mobile menu toggle
- * - Expandable circular match breakdown toggles
- * - Async save/unsave & notification read-all with CSRF header
- * - Form submit loading indicators & accessible confirmation modal
+ * Jobmart Nepal vanilla JS API integration & client state controller:
+ * - Light/dark theme state (localStorage)
+ * - Mobile navigation drawer & accessible confirmation modal
+ * - Live toast notifications stack
+ * - Expandable circular match score breakdowns
+ * - Async API calls with X-CSRF-Token & instant DOM state updates:
+ *     * Save/unsave job (/api/jobs/<id>/save)
+ *     * Seeker profile save (/api/seeker/profile)
+ *     * Seeker skill add/remove (/api/seeker/skills, DELETE /api/seeker/skills/<id>)
+ *     * Quick-add missing skill from guidance (/api/seeker/skills)
+ *     * Job application submit (/api/jobs/<id>/apply)
+ *     * Notifications mark read & read-all (/api/notifications/<id>/read, /api/notifications/read-all)
+ *     * Employer job status toggle (/api/employer/jobs/<id>/status)
+ *     * Employer applicant status update (/api/employer/applications/<id>/status)
+ *     * Admin user activate/deactivate (/api/admin/users/<id>/toggle)
  */
 
 (function () {
@@ -12,6 +21,8 @@
 
   const root = document.documentElement;
   const THEME_KEY = "jobmart_theme";
+  const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+  const csrfToken = csrfMeta ? csrfMeta.getAttribute("content") : "";
 
   function applyTheme(theme) {
     const chosen = theme === "dark" ? "dark" : "light";
@@ -26,7 +37,6 @@
     }
   }
 
-  // Initialize theme
   let savedTheme = "light";
   try {
     savedTheme = localStorage.getItem(THEME_KEY) || "light";
@@ -41,6 +51,62 @@
     });
   }
 
+  // Toast helper for live API state updates
+  function showToast(kind, message) {
+    const stack = document.getElementById("live-toast-stack");
+    if (!stack || !message) return;
+    const cls =
+      kind === "success"
+        ? "toast-success"
+        : kind === "warning"
+        ? "toast-warning"
+        : "toast-error";
+    const el = document.createElement("div");
+    el.className = "toast " + cls;
+    const span = document.createElement("span");
+    span.textContent = message;
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "btn btn-ghost btn-sm";
+    closeBtn.textContent = "Close";
+    closeBtn.setAttribute("aria-label", "Dismiss message");
+    closeBtn.addEventListener("click", function () {
+      el.remove();
+    });
+    el.appendChild(span);
+    el.appendChild(closeBtn);
+    stack.appendChild(el);
+  }
+
+  function updateHeaderUnreadBadge(count) {
+    const badge = document.getElementById("header-unread-badge");
+    if (!badge) return;
+    const val = Math.max(0, Number(count || 0));
+    badge.textContent = String(val);
+    if (val > 0) {
+      badge.removeAttribute("hidden");
+    } else {
+      badge.setAttribute("hidden", "");
+    }
+  }
+
+  async function apiJson(url, method, bodyObj) {
+    const headers = {
+      "X-CSRF-Token": csrfToken,
+      Accept: "application/json",
+    };
+    const opts = { method: method || "GET", headers };
+    if (bodyObj !== undefined) {
+      headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(bodyObj);
+    }
+    const res = await fetch(url, opts);
+    const data = await res.json().catch(function () {
+      return {};
+    });
+    return { ok: res.ok, status: res.status, data };
+  }
+
   // Mobile navigation toggle
   const menuBtn = document.getElementById("mobile-menu-toggle");
   const navLinks = document.getElementById("primary-nav");
@@ -51,7 +117,7 @@
     });
   }
 
-  // Dismiss toast alerts
+  // Dismiss existing server-flashed toasts
   document.querySelectorAll("[data-dismiss-toast]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       const toast = btn.closest(".toast");
@@ -75,30 +141,20 @@
     });
   });
 
-  // Async save/unsave bookmark buttons (progressively enhances POST form)
-  const csrfMeta = document.querySelector('meta[name="csrf-token"]');
-  const csrfToken = csrfMeta ? csrfMeta.getAttribute("content") : "";
-
+  // Story 20: Async save/unsave bookmark buttons
   document.querySelectorAll("[data-async-save]").forEach(function (btn) {
     btn.addEventListener("click", async function (event) {
       event.preventDefault();
       const jobId = btn.getAttribute("data-async-save");
       btn.disabled = true;
       try {
-        const res = await fetch("/api/jobs/" + encodeURIComponent(jobId) + "/save", {
-          method: "POST",
-          headers: {
-            "X-CSRF-Token": csrfToken,
-            "Accept": "application/json",
-          },
-        });
-        if (res.ok) {
-          const data = await res.json();
-          btn.textContent = data.saved ? "Saved" : "Save job";
-          btn.setAttribute("aria-pressed", data.saved ? "true" : "false");
+        const resp = await apiJson("/api/jobs/" + encodeURIComponent(jobId) + "/save", "POST");
+        if (resp.ok) {
+          btn.textContent = resp.data.saved ? "Saved" : "Save job";
+          btn.setAttribute("aria-pressed", resp.data.saved ? "true" : "false");
+          showToast("success", resp.data.saved ? "Saved job for later." : "Removed job from saved list.");
         }
       } catch (_err) {
-        // Fallback: submit parent form if network error
         const form = btn.closest("form");
         if (form) form.submit();
       } finally {
@@ -107,8 +163,417 @@
     });
   });
 
-  // Submit loading state on forms marked data-loading-form
+  // Story 7: Async Seeker Profile save
+  const profileForm = document.querySelector("form[data-api-profile-form]");
+  if (profileForm) {
+    profileForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const submitBtn = profileForm.querySelector('button[type="submit"]');
+      const origText = submitBtn ? submitBtn.textContent : "";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Saving...";
+      }
+      const fd = new FormData(profileForm);
+      const payload = {
+        headline: fd.get("headline") || "",
+        education: fd.get("education") || "Bachelors",
+        experience_years: Number(fd.get("experience_years") || 0),
+        location: fd.get("location") || "Kathmandu",
+        min_salary_npr: Number(fd.get("min_salary_npr") || 0),
+        job_types: fd.getAll("job_types"),
+        remote_preferred: Boolean(fd.get("remote_preferred")),
+      };
+      try {
+        const resp = await apiJson("/api/seeker/profile", "POST", payload);
+        showToast(resp.ok ? "success" : "error", resp.data.message || "Profile updated.");
+      } catch (_err) {
+        profileForm.submit();
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove("is-loading");
+          submitBtn.textContent = origText;
+        }
+      }
+    });
+  }
+
+  // Story 8: Render skill chips helper + async Add / Remove skill
+  function renderSkillChips(skills) {
+    const container = document.getElementById("skill-chips-container");
+    if (!container) return;
+    container.innerHTML = "";
+    if (!skills || !skills.length) {
+      const empty = document.createElement("div");
+      empty.id = "skills-empty-state";
+      empty.className = "empty-state";
+      empty.style.width = "100%";
+      empty.textContent = "No skills added yet. Add at least 3 skills to see personalized job matches.";
+      container.appendChild(empty);
+      return;
+    }
+    skills.forEach(function (s) {
+      const chip = document.createElement("div");
+      chip.className = "skill-chip";
+      chip.setAttribute("data-skill-id", s.id);
+      chip.style.cssText =
+        "display:inline-flex; align-items:center; gap:0.35rem; padding:0.3rem 0.6rem; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface-alt);";
+      const textWrap = document.createElement("span");
+      const strong = document.createElement("strong");
+      strong.textContent = s.name;
+      const lvl = document.createElement("span");
+      lvl.style.cssText = "font-size:0.78rem; color:var(--text-muted); margin-left:0.25rem;";
+      lvl.textContent = "(" + s.level + ")";
+      textWrap.appendChild(strong);
+      textWrap.appendChild(lvl);
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-ghost btn-sm";
+      delBtn.style.cssText = "padding:0 0.35rem; min-height:24px;";
+      delBtn.textContent = "\u00d7";
+      delBtn.setAttribute("data-api-skill-delete", s.id);
+      delBtn.setAttribute("aria-label", "Remove " + s.name);
+      delBtn.addEventListener("click", handleSkillDeleteClick);
+
+      chip.appendChild(textWrap);
+      chip.appendChild(delBtn);
+      container.appendChild(chip);
+    });
+  }
+
+  async function handleSkillDeleteClick(event) {
+    event.preventDefault();
+    const btn = event.currentTarget;
+    const skillId = btn.getAttribute("data-api-skill-delete");
+    btn.disabled = true;
+    try {
+      const resp = await apiJson("/api/seeker/skills/" + encodeURIComponent(skillId), "DELETE");
+      if (resp.ok) {
+        renderSkillChips(resp.data.skills || []);
+        showToast("success", resp.data.message || "Skill removed.");
+      } else {
+        showToast("error", resp.data.message || "Could not remove skill.");
+      }
+    } catch (_err) {
+      const form = btn.closest("form");
+      if (form) form.submit();
+    }
+  }
+
+  document.querySelectorAll("[data-api-skill-delete]").forEach(function (btn) {
+    btn.addEventListener("click", handleSkillDeleteClick);
+  });
+
+  const skillForm = document.querySelector("form[data-api-skill-form]");
+  if (skillForm) {
+    skillForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const input = skillForm.querySelector('input[name="skill_name"]');
+      const select = skillForm.querySelector('select[name="level"]');
+      const submitBtn = skillForm.querySelector('button[type="submit"]');
+      const origText = submitBtn ? submitBtn.textContent : "";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Adding...";
+      }
+      try {
+        const resp = await apiJson("/api/seeker/skills", "POST", {
+          skill_name: input ? input.value : "",
+          level: select ? select.value : "Intermediate",
+        });
+        if (resp.ok) {
+          renderSkillChips(resp.data.skills || []);
+          if (input) input.value = "";
+          showToast("success", resp.data.message || "Skill added.");
+        } else {
+          showToast("error", resp.data.message || "Could not add skill.");
+        }
+      } catch (_err) {
+        skillForm.submit();
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove("is-loading");
+          submitBtn.textContent = origText;
+        }
+      }
+    });
+  }
+
+  // Story 25: Quick-add skill from guidance page
+  document.querySelectorAll("form[data-api-quick-skill]").forEach(function (form) {
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const btn = form.querySelector('button[type="submit"]');
+      const name = form.querySelector('input[name="skill_name"]')?.value || "";
+      const level = form.querySelector('input[name="level"]')?.value || "Beginner";
+      if (btn) btn.disabled = true;
+      try {
+        const resp = await apiJson("/api/seeker/skills", "POST", { skill_name: name, level });
+        if (resp.ok) {
+          if (btn) btn.textContent = "Added";
+          showToast("success", resp.data.message || "Added to your profile.");
+        } else {
+          showToast("warning", resp.data.message || "Already on profile.");
+          if (btn) btn.disabled = false;
+        }
+      } catch (_err) {
+        form.submit();
+      }
+    });
+  });
+
+  // Story 14: Async job application submit
+  const applyForm = document.querySelector("form[data-api-apply-form]");
+  if (applyForm) {
+    applyForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const jobId = applyForm.getAttribute("data-api-apply-form");
+      const btn = applyForm.querySelector('button[type="submit"]');
+      const note = applyForm.querySelector('textarea[name="cover_note"]')?.value || "";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Submitting...";
+      }
+      try {
+        const resp = await apiJson("/api/jobs/" + encodeURIComponent(jobId) + "/apply", "POST", {
+          cover_note: note,
+        });
+        if (resp.ok) {
+          const wrapper = document.getElementById("apply-section-" + jobId);
+          if (wrapper) {
+            wrapper.innerHTML =
+              '<div class="toast toast-success" style="margin-top:1rem;"><span>Application submitted. Current status: <strong>Applied</strong></span><a href="/seeker/applications" class="btn btn-secondary btn-sm">View Timeline</a></div>';
+          }
+          showToast("success", resp.data.message || "Application submitted.");
+        } else {
+          showToast("error", resp.data.message || "Application failed.");
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "Submit Application";
+          }
+        }
+      } catch (_err) {
+        applyForm.submit();
+      }
+    });
+  }
+
+  // Story 22: Async notifications mark read & mark all read
+  const markAllForm = document.querySelector("form[data-api-notif-read-all]");
+  if (markAllForm) {
+    markAllForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const resp = await apiJson("/api/notifications/read-all", "POST");
+      if (resp.ok) {
+        updateHeaderUnreadBadge(0);
+        document.querySelectorAll(".notif-card").forEach(function (card) {
+          card.style.borderLeft = "";
+          const msg = card.querySelector(".notif-msg");
+          if (msg) msg.style.fontWeight = "400";
+          const readForm = card.querySelector("form[data-api-notif-read]");
+          if (readForm) {
+            const badge = document.createElement("span");
+            badge.className = "badge badge-neutral";
+            badge.textContent = "Read";
+            readForm.replaceWith(badge);
+          }
+        });
+        showToast("success", "All notifications marked as read.");
+      }
+    });
+  }
+
+  document.querySelectorAll("form[data-api-notif-read]").forEach(function (form) {
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const nid = form.getAttribute("data-api-notif-read");
+      const resp = await apiJson("/api/notifications/" + encodeURIComponent(nid) + "/read", "POST");
+      if (resp.ok) {
+        updateHeaderUnreadBadge(resp.data.unread_count);
+        const card = form.closest(".notif-card");
+        if (card) {
+          card.style.borderLeft = "";
+          const msg = card.querySelector(".notif-msg");
+          if (msg) msg.style.fontWeight = "400";
+        }
+        const badge = document.createElement("span");
+        badge.className = "badge badge-neutral";
+        badge.textContent = "Read";
+        form.replaceWith(badge);
+      }
+    });
+  });
+
+  // Story 11: Async Employer job status Close/Reopen toggle
+  document.querySelectorAll("form[data-api-job-status]").forEach(function (form) {
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const jobId = form.getAttribute("data-api-job-status");
+      const statusInput = form.querySelector('input[name="status"]');
+      const nextStatus = statusInput ? statusInput.value : "closed";
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      const resp = await apiJson("/api/employer/jobs/" + encodeURIComponent(jobId) + "/status", "PATCH", {
+        status: nextStatus,
+      });
+      if (btn) btn.disabled = false;
+      if (resp.ok) {
+        const row = form.closest("tr");
+        const badge = row ? row.querySelector(".job-status-badge") : null;
+        if (badge) {
+          badge.textContent = nextStatus.charAt(0).toUpperCase() + nextStatus.slice(1);
+          badge.className =
+            "badge job-status-badge " + (nextStatus === "open" ? "badge-success" : "badge-neutral");
+        }
+        if (statusInput) statusInput.value = nextStatus === "open" ? "closed" : "open";
+        if (btn) btn.textContent = nextStatus === "open" ? "Close" : "Reopen";
+        showToast("success", resp.data.message || "Job status updated.");
+      } else {
+        showToast("error", resp.data.message || "Update failed.");
+      }
+    });
+  });
+
+  // Story 16: Async Employer applicant status update
+  document.querySelectorAll("form[data-api-app-status]").forEach(function (form) {
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const appId = form.getAttribute("data-api-app-status");
+      const select = form.querySelector('select[name="status"]');
+      const nextStatus = select ? select.value : "";
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      const resp = await apiJson("/api/employer/applications/" + encodeURIComponent(appId) + "/status", "POST", {
+        status: nextStatus,
+      });
+      if (btn) btn.disabled = false;
+      if (resp.ok) {
+        const card = form.closest("article");
+        const badge = card ? card.querySelector(".app-status-badge") : null;
+        if (badge) badge.textContent = "Current: " + nextStatus;
+        showToast("success", resp.data.message || "Application status updated.");
+      } else {
+        showToast("error", resp.data.message || "Could not update status.");
+      }
+    });
+  });
+
+  // Story 29: Async Admin user activate/deactivate toggle
+  document.querySelectorAll("form[data-api-user-toggle]").forEach(function (form) {
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const userId = form.getAttribute("data-api-user-toggle");
+      const activeInput = form.querySelector('input[name="active"]');
+      const wantActive = activeInput ? activeInput.value === "1" : false;
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      const resp = await apiJson("/api/admin/users/" + encodeURIComponent(userId) + "/toggle", "POST", {
+        active: wantActive,
+      });
+      if (btn) btn.disabled = false;
+      if (resp.ok) {
+        const row = form.closest("tr");
+        const badge = row ? row.querySelector(".user-status-badge") : null;
+        if (badge) {
+          badge.textContent = wantActive ? "Active" : "Deactivated";
+          badge.className =
+            "badge user-status-badge " + (wantActive ? "badge-success" : "badge-danger");
+        }
+        if (activeInput) activeInput.value = wantActive ? "0" : "1";
+        if (btn) {
+          btn.textContent = wantActive ? "Deactivate" : "Activate";
+          btn.className = "btn btn-sm " + (wantActive ? "btn-danger" : "btn-secondary");
+        }
+        showToast("success", resp.data.message || "User status updated.");
+      } else {
+        showToast("error", resp.data.message || "Action failed.");
+      }
+    });
+  });
+
+  // Story 9: Async Employer Company Profile save
+  const companyForm = document.querySelector("form[data-api-company-form]");
+  if (companyForm) {
+    companyForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const submitBtn = companyForm.querySelector('button[type="submit"]');
+      const origText = submitBtn ? submitBtn.textContent : "";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Saving...";
+      }
+      const fd = new FormData(companyForm);
+      const payload = {
+        name: fd.get("name") || "",
+        location: fd.get("location") || "Kathmandu",
+        website: fd.get("website") || "",
+        description: fd.get("description") || "",
+      };
+      try {
+        const resp = await apiJson("/api/employer/company", "POST", payload);
+        showToast(resp.ok ? "success" : "error", resp.data.message || "Company saved.");
+      } catch (_err) {
+        companyForm.submit();
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove("is-loading");
+          submitBtn.textContent = origText;
+        }
+      }
+    });
+  }
+
+  // Story 30: Async Admin job moderation toggle
+  document.querySelectorAll("form[data-api-job-moderate]").forEach(function (form) {
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const jobId = form.getAttribute("data-api-job-moderate");
+      const statusInput = form.querySelector('input[name="status"]');
+      const reasonInput = form.querySelector('input[name="reason"]');
+      const nextStatus = statusInput ? statusInput.value : "removed";
+      const reason = reasonInput ? reasonInput.value : "";
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      const resp = await apiJson("/api/admin/jobs/" + encodeURIComponent(jobId) + "/moderate", "POST", {
+        status: nextStatus,
+        reason: reason,
+      });
+      if (btn) btn.disabled = false;
+      if (resp.ok) {
+        const row = form.closest("tr");
+        const badge = row ? row.querySelector(".job-mod-status") : null;
+        if (badge) {
+          badge.textContent = nextStatus;
+          badge.className =
+            "badge job-mod-status " + (nextStatus === "open" ? "badge-success" : "badge-danger");
+        }
+        if (statusInput) statusInput.value = nextStatus === "removed" ? "open" : "removed";
+        if (btn) {
+          btn.textContent = nextStatus === "removed" ? "Restore Open" : "Remove Job";
+          btn.className = "btn btn-sm " + (nextStatus === "removed" ? "btn-secondary" : "btn-danger");
+        }
+        if (reasonInput) reasonInput.value = "";
+        showToast("success", resp.data.message || "Moderation action logged.");
+      } else {
+        showToast("error", resp.data.message || "Moderation failed.");
+      }
+    });
+  });
+
+  // Submit loading state on non-API forms marked data-loading-form
   document.querySelectorAll("form[data-loading-form]").forEach(function (form) {
+    if (
+      form.hasAttribute("data-api-profile-form") ||
+      form.hasAttribute("data-api-company-form") ||
+      form.hasAttribute("data-api-skill-form") ||
+      form.hasAttribute("data-api-apply-form")
+    ) {
+      return;
+    }
     form.addEventListener("submit", function () {
       const submitBtn = form.querySelector('button[type="submit"]');
       if (submitBtn) {

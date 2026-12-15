@@ -1,4 +1,4 @@
-"""OOP AuthRouter Blueprint (Landing + Stories 1-6)."""
+"""OOP AuthRouter Blueprint (Landing + Stories 1-6 HTML & JSON APIs)."""
 
 from flask import (
     Blueprint,
@@ -18,7 +18,7 @@ from app.models.job_model import JobModel
 
 
 class AuthRouter:
-    """Encapsulates public landing and authentication routes."""
+    """Encapsulates public landing, authentication HTML routes, and JSON APIs."""
 
     def __init__(self) -> None:
         self.blueprint = Blueprint("auth", __name__)
@@ -29,6 +29,7 @@ class AuthRouter:
 
     def _register_routes(self) -> None:
         bp = self.blueprint
+        # HTML routes
         bp.add_url_rule("/", view_func=self.landing, methods=["GET"])
         bp.add_url_rule("/register", view_func=self.register, methods=["GET", "POST"])
         bp.add_url_rule("/verify/<token>", view_func=self.verify_email, methods=["GET"])
@@ -38,7 +39,16 @@ class AuthRouter:
         bp.add_url_rule("/reset-password/<token>", view_func=self.reset_password, methods=["GET", "POST"])
         bp.add_url_rule("/change-password", view_func=self.change_password, methods=["GET", "POST"])
         bp.add_url_rule("/forbidden", view_func=self.forbidden_notice, methods=["GET"])
+
+        # JSON APIs (Stories 1-6)
         bp.add_url_rule("/api/auth/session", view_func=self.api_session, methods=["GET"])
+        bp.add_url_rule("/api/auth/register", view_func=self.api_register, methods=["POST"])
+        bp.add_url_rule("/api/auth/verify/<token>", view_func=self.api_verify_email, methods=["GET"])
+        bp.add_url_rule("/api/auth/login", view_func=self.api_login, methods=["POST"])
+        bp.add_url_rule("/api/auth/logout", view_func=self.api_logout, methods=["POST"])
+        bp.add_url_rule("/api/auth/forgot-password", view_func=self.api_forgot_password, methods=["POST"])
+        bp.add_url_rule("/api/auth/reset-password/<token>", view_func=self.api_reset_password, methods=["POST"])
+        bp.add_url_rule("/api/auth/change-password", view_func=self.api_change_password, methods=["POST"])
 
     def landing(self):
         jobs_model = JobModel(self._db())
@@ -151,5 +161,82 @@ class AuthRouter:
             message="Access restricted: your current role does not permit viewing this page.",
         ), 403
 
+    # --- JSON API endpoints (Stories 1-6) ---
+
     def api_session(self):
-        return jsonify({"user": getattr(g, "current_user", None)})
+        return jsonify({
+            "user": getattr(g, "current_user", None),
+            "csrf_token": session.get("_csrf_token"),
+        })
+
+    def api_register(self):
+        payload = request.get_json(silent=True) or {}
+        ctrl = AuthController(self._db())
+        ok, msg, info = ctrl.register(
+            name=payload.get("name", ""),
+            email=payload.get("email", ""),
+            password=payload.get("password", ""),
+            role=payload.get("role", "seeker"),
+        )
+        if not ok:
+            return jsonify({"ok": False, "error": msg}), 400
+        resp = {"ok": True, "message": msg, "user_id": info["user_id"]}
+        if current_app.config.get("DEBUG", False) or current_app.config.get("TESTING", False):
+            resp["verify_token"] = info["verify_token"]
+        return jsonify(resp), 201
+
+    def api_verify_email(self, token: str):
+        ctrl = AuthController(self._db())
+        ok, msg = ctrl.verify_email_token(token)
+        return jsonify({"ok": ok, "message": msg}), (200 if ok else 400)
+
+    def api_login(self):
+        payload = request.get_json(silent=True) or {}
+        ctrl = AuthController(self._db())
+        ok, msg, user = ctrl.login(
+            email=payload.get("email", ""),
+            password=payload.get("password", ""),
+        )
+        if not ok or not user:
+            return jsonify({"ok": False, "error": msg}), 401
+        return jsonify({
+            "ok": True,
+            "message": msg,
+            "csrf_token": session.get("_csrf_token"),
+            "user": {
+                "id": user["id"],
+                "name": user["name"],
+                "email": user["email"],
+                "role": user["role"],
+            },
+        })
+
+    def api_logout(self):
+        session.clear()
+        return jsonify({"ok": True, "message": "Signed out."})
+
+    def api_forgot_password(self):
+        payload = request.get_json(silent=True) or {}
+        ctrl = AuthController(self._db())
+        ok, msg, raw_token = ctrl.request_password_reset(payload.get("email", ""))
+        resp = {"ok": ok, "message": msg}
+        if raw_token and (current_app.config.get("DEBUG", False) or current_app.config.get("TESTING", False)):
+            resp["reset_token"] = raw_token
+        return jsonify(resp)
+
+    def api_reset_password(self, token: str):
+        payload = request.get_json(silent=True) or {}
+        ctrl = AuthController(self._db())
+        ok, msg = ctrl.reset_password_with_token(token, payload.get("password", ""))
+        return jsonify({"ok": ok, "message": msg}), (200 if ok else 400)
+
+    @login_required
+    def api_change_password(self):
+        payload = request.get_json(silent=True) or {}
+        ctrl = AuthController(self._db())
+        ok, msg = ctrl.change_password(
+            user_id=int(g.current_user["id"]),
+            old_password=payload.get("old_password", ""),
+            new_password=payload.get("new_password", ""),
+        )
+        return jsonify({"ok": ok, "message": msg}), (200 if ok else 400)

@@ -1,4 +1,4 @@
-"""Behave step definitions exercising all 30 Jobmart Nepal user stories."""
+"""Behave step definitions exercising every single user story (Stories 1 to 30)."""
 
 import io
 import re
@@ -9,6 +9,8 @@ from werkzeug.security import generate_password_hash
 def _csrf_for(context, path="/login"):
     res = context.client.get(path)
     match = re.search(r'name="_csrf_token"\s+value="([^"]+)"', res.get_data(as_text=True))
+    if not match:
+        match = re.search(r'name="csrf-token"\s+content="([^"]+)"', res.get_data(as_text=True))
     assert match, f"Missing CSRF token at {path}"
     return match.group(1)
 
@@ -23,21 +25,33 @@ def step_seed_user(context, role, email, password):
 
 @given('an open job "{title}" by "{company}" in "{location}" requiring "{skills}"')
 def step_seed_job(context, title, company, location, skills):
-    emp_id = context.db.execute(
-        "INSERT INTO users (name, email, password_hash, role, verified, active) VALUES (%s, %s, %s, 'employer', 1, 1)",
-        (f"{company} Owner", f"{company.lower().replace(' ', '')}@co.np", generate_password_hash("Password123!")),
-    )
-    comp_id = context.db.execute(
-        "INSERT INTO companies (owner_id, name, description, location, website) VALUES (%s, %s, %s, %s, %s)",
-        (emp_id, company, "Engineering team in Nepal building software.", location, "https://example.np"),
-    )
+    emp_email = f"{company.lower().replace(' ', '')}@co.np"
+    existing = next((u for u in context.db.users if u["email"] == emp_email), None)
+    if existing:
+        emp_id = existing["id"]
+    else:
+        emp_id = context.db.execute(
+            "INSERT INTO users (name, email, password_hash, role, verified, active) VALUES (%s, %s, %s, 'employer', 1, 1)",
+            (f"{company} Owner", emp_email, generate_password_hash("Password123!")),
+        )
+    comp = next((c for c in context.db.companies if c["owner_id"] == emp_id), None)
+    if comp:
+        comp_id = comp["id"]
+    else:
+        comp_id = context.db.execute(
+            "INSERT INTO companies (owner_id, name, description, location, website) VALUES (%s, %s, %s, %s, %s)",
+            (emp_id, company, "Engineering team in Nepal building software.", location, "https://example.np"),
+        )
     job_id = context.db.execute(
         "INSERT INTO jobs (company_id, title, description, location, type, salary, salary_min_npr, min_experience, education, remote_ok) "
         "VALUES (%s, %s, %s, %s, 'Full-time', 'NPR 45,000', 45000, 1, 'Bachelors', 0)",
         (comp_id, title, "Full-stack and AI engineering responsibilities in Nepal.", location),
     )
     for sk in [s.strip() for s in skills.split(",") if s.strip()]:
-        sid = context.db.execute("INSERT INTO skills (name, category, taxonomy_code) VALUES (%s, 'Technical', '')", (sk,))
+        existing_sk = next((s for s in context.db.skills if s["name"].lower() == sk.lower()), None)
+        sid = existing_sk["id"] if existing_sk else context.db.execute(
+            "INSERT INTO skills (name, category, taxonomy_code) VALUES (%s, 'Technical', '')", (sk,)
+        )
         context.db.execute("INSERT INTO job_skills (job_id, skill_id, required) VALUES (%s, %s, 1)", (job_id, sid))
 
 
@@ -67,6 +81,31 @@ def step_login(context, email, password):
     context.last_response = context.client.post(
         "/login",
         data={"_csrf_token": csrf, "email": email, "password": password},
+        follow_redirects=True,
+    )
+
+
+@when('I request a password reset for "{email}"')
+def step_forgot_pw(context, email):
+    csrf = _csrf_for(context, "/forgot-password")
+    context.last_response = context.client.post(
+        "/forgot-password",
+        data={"_csrf_token": csrf, "email": email},
+        follow_redirects=True,
+    )
+    body = context.last_response.get_data(as_text=True)
+    m = re.search(r'/reset-password/([A-Za-z0-9_\-]+)', body)
+    if m:
+        context.tokens["reset"] = m.group(1)
+
+
+@when('I reset my password using the reset token to "{new_pw}"')
+def step_reset_pw(context, new_pw):
+    tok = context.tokens["reset"]
+    csrf = _csrf_for(context, f"/reset-password/{tok}")
+    context.last_response = context.client.post(
+        f"/reset-password/{tok}",
+        data={"_csrf_token": csrf, "password": new_pw},
         follow_redirects=True,
     )
 
@@ -115,6 +154,17 @@ def step_add_skill(context, skill, level):
     )
 
 
+@when('I remove skill "{skill}"')
+def step_remove_skill(context, skill):
+    sid = next(s["id"] for s in context.db.skills if s["name"].lower() == skill.lower())
+    csrf = _csrf_for(context, "/seeker/profile")
+    context.last_response = context.client.post(
+        f"/seeker/skills/{sid}/delete",
+        data={"_csrf_token": csrf},
+        follow_redirects=True,
+    )
+
+
 @when('I save company "{name}" in "{location}"')
 def step_save_company(context, name, location):
     csrf = _csrf_for(context, "/employer/company")
@@ -152,6 +202,67 @@ def step_publish_job(context, title, location, skills):
     )
 
 
+@when('I edit the first job title to "{new_title}"')
+def step_edit_first_job(context, new_title):
+    jid = context.db.jobs[0]["id"]
+    csrf = _csrf_for(context, f"/employer/jobs/{jid}/edit")
+    context.last_response = context.client.post(
+        f"/employer/jobs/{jid}/edit",
+        data={
+            "_csrf_token": csrf,
+            "title": new_title,
+            "location": context.db.jobs[0]["location"],
+            "type": "Full-time",
+            "min_experience": "1",
+            "education": "Bachelors",
+            "salary": "NPR 55,000",
+            "salary_min_npr": "55000",
+            "required_skills": "Python, MySQL",
+            "description": "Updated engineering job description in Nepal.",
+        },
+        follow_redirects=True,
+    )
+
+
+@when("I close the first job")
+def step_close_first_job(context):
+    jid = context.db.jobs[0]["id"]
+    csrf = _csrf_for(context, "/employer/dashboard")
+    context.last_response = context.client.post(
+        f"/employer/jobs/{jid}/status",
+        data={"_csrf_token": csrf, "status": "closed"},
+        follow_redirects=True,
+    )
+
+
+@when("I delete the first job")
+def step_delete_first_job(context):
+    jid = context.db.jobs[0]["id"]
+    csrf = _csrf_for(context, "/employer/dashboard")
+    context.last_response = context.client.post(
+        f"/employer/jobs/{jid}/delete",
+        data={"_csrf_token": csrf},
+        follow_redirects=True,
+    )
+
+
+@when("I open the first job detail page")
+def step_open_first_job(context):
+    jid = context.db.jobs[0]["id"]
+    context.last_response = context.client.get(f"/jobs/{jid}")
+
+
+@when('I upload an invalid CV file "{filename}"')
+def step_upload_bad_cv(context, filename):
+    csrf = _csrf_for(context, "/seeker/profile")
+    context.last_response = context.client.post(
+        "/seeker/cv",
+        data={"_csrf_token": csrf, "cv_file": (io.BytesIO(b"MZbad"), filename)},
+        content_type="multipart/form-data",
+        follow_redirects=True,
+    )
+
+
 @when('I upload a valid PDF CV "{filename}"')
 def step_upload_cv(context, filename):
     csrf = _csrf_for(context, "/seeker/profile")
@@ -161,6 +272,12 @@ def step_upload_cv(context, filename):
         content_type="multipart/form-data",
         follow_redirects=True,
     )
+
+
+@when('I try to download the CV of "{email}"')
+def step_download_cv_of(context, email):
+    uid = next(u["id"] for u in context.db.users if u["email"] == email.lower())
+    context.last_response = context.client.get(f"/cv/{uid}")
 
 
 @when("I toggle save on the first job")
@@ -185,10 +302,55 @@ def step_apply_first(context, note):
     )
 
 
+@when("I view applicants for the first job")
+def step_view_applicants(context):
+    jid = context.db.jobs[0]["id"]
+    context.last_response = context.client.get(f"/employer/jobs/{jid}/applicants")
+
+
+@when('I update the first application status to "{status}"')
+def step_update_app_status(context, status):
+    aid = context.db.applications[0]["id"]
+    jid = context.db.applications[0]["job_id"]
+    csrf = _csrf_for(context, f"/employer/jobs/{jid}/applicants")
+    context.last_response = context.client.post(
+        f"/employer/applications/{aid}/status",
+        data={"_csrf_token": csrf, "status": status},
+        follow_redirects=True,
+    )
+
+
 @when('I request the match API for the first job in "{mode}" mode')
 def step_match_api(context, mode):
     jid = context.db.jobs[0]["id"]
     context.last_response = context.client.get(f"/api/match/{jid}?mode={mode}")
+
+
+@when("I mark all notifications read via API")
+def step_mark_all_notif(context):
+    csrf = _csrf_for(context, "/seeker/notifications")
+    context.last_response = context.client.post(
+        "/api/notifications/read-all",
+        headers={"X-CSRF-Token": csrf},
+        json={},
+    )
+
+
+@when('I import ESCO taxonomy CSV mapping "{src}" to "{tgt}" with weight "{weight}"')
+def step_import_taxonomy(context, src, tgt, weight):
+    csrf = _csrf_for(context, "/admin/evaluation")
+    csv_text = f"source_skill,target_skill,relation_type,similarity_weight,source_standard\n{src},{tgt},same_family,{weight},ESCO"
+    context.last_response = context.client.post(
+        "/admin/evaluation/taxonomy",
+        data={"_csrf_token": csrf, "taxonomy_text": csv_text},
+        follow_redirects=True,
+    )
+
+
+@when("I request ranked applicants API for the first job")
+def step_rank_applicants_api(context):
+    jid = context.db.jobs[0]["id"]
+    context.last_response = context.client.get(f"/api/employer/jobs/{jid}/rank?mode=hybrid")
 
 
 @when('I import team evaluation pairs CSV for the first job and "{email}"')
@@ -206,6 +368,17 @@ def step_import_pairs(context, email):
     )
 
 
+@when('I toggle user "{email}" active state to false')
+def step_deactivate_user(context, email):
+    uid = next(u["id"] for u in context.db.users if u["email"] == email.lower())
+    csrf = _csrf_for(context, "/admin/users")
+    context.last_response = context.client.post(
+        f"/admin/users/{uid}/toggle",
+        data={"_csrf_token": csrf, "active": "0"},
+        follow_redirects=True,
+    )
+
+
 @when('I moderate the first job to "{status}" with reason "{reason}"')
 def step_moderate_first(context, status, reason):
     jid = context.db.jobs[0]["id"]
@@ -217,6 +390,34 @@ def step_moderate_first(context, status, reason):
     )
 
 
+@then('user "{email}" should have a non-plain password hash in the database')
+def step_assert_hashed_pw(context, email):
+    user = next(u for u in context.db.users if u["email"] == email.lower())
+    assert user["password_hash"] != "Password123!"
+    assert ":" in user["password_hash"]
+
+
+@then('the JSON session API should show authenticated email "{email}"')
+def step_assert_session_email(context, email):
+    res = context.client.get("/api/auth/session")
+    assert res.status_code == 200
+    data = res.get_json()
+    assert data["authenticated"] is True
+    assert data["user"]["email"] == email.lower()
+
+
+@then("the JSON saved jobs count should be {count:d}")
+def step_assert_saved_count(context, count):
+    data = context.last_response.get_json()
+    assert len(data["saved_jobs"]) == count
+
+
+@then("the JSON unread notification count should be {count:d}")
+def step_assert_unread_count(context, count):
+    data = context.last_response.get_json()
+    assert data["unread_count"] == count
+
+
 @then('the response should contain "{text}"')
 @then('browsing "{path}" should contain "{text}"')
 def step_assert_contains(context, text, path=None):
@@ -224,6 +425,13 @@ def step_assert_contains(context, text, path=None):
         context.last_response = context.client.get(path)
     body = context.last_response.get_data(as_text=True)
     assert text.lower() in body.lower(), f"Expected '{text}' in response body."
+
+
+@then('browsing "{path}" should not contain "{text}"')
+def step_assert_not_contains(context, path, text):
+    context.last_response = context.client.get(path)
+    body = context.last_response.get_data(as_text=True)
+    assert text.lower() not in body.lower(), f"Did not expect '{text}' in response body."
 
 
 @then("the response status should be {status:d}")
@@ -236,3 +444,39 @@ def step_assert_match_json(context):
     assert context.last_response.status_code == 200
     data = context.last_response.get_json()
     assert 0 <= data["total"] <= 100
+
+
+@then("the JSON match response should have 5 weighted dimensions totaling total")
+def step_assert_5_dimensions(context):
+    data = context.last_response.get_json()
+    dims = data["dimensions"]
+    assert set(dims.keys()) == {"skills", "experience", "education", "location", "preferences"}
+    assert abs(sum(dims.values()) - data["total"]) <= 0.1
+
+
+@then('the JSON match explanation should list "{skill}" as a partial match')
+def step_assert_partial_skill(context, skill):
+    data = context.last_response.get_json()
+    partials = [p["required"].lower() for p in data["explanation"]["partial"]]
+    assert skill.lower() in partials
+
+
+@then('the JSON match explanation should list "{matched}" as matched and "{missing}" as missing')
+def step_assert_matched_missing(context, matched, missing):
+    data = context.last_response.get_json()
+    assert matched.lower() in [m.lower() for m in data["explanation"]["matched"]]
+    assert missing.lower() in [m.lower() for m in data["explanation"]["missing"]]
+
+
+@then("the JSON employer summary should show open_jobs {jobs_cnt:d} and total_applicants {apps_cnt:d}")
+def step_assert_emp_summary(context, jobs_cnt, apps_cnt):
+    data = context.last_response.get_json()
+    assert data["summary"]["open_jobs"] == jobs_cnt
+    assert data["summary"]["total_applicants"] == apps_cnt
+
+
+@then('the top ranked applicant should be "{email}" with reasons')
+def step_assert_top_applicant(context, email):
+    data = context.last_response.get_json()
+    assert data["applicants"][0]["candidate_email"] == email.lower()
+    assert "reasons" in data["applicants"][0]["explanation"]

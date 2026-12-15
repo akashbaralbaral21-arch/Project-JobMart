@@ -69,13 +69,13 @@
                   <td><span class="badge badge-indigo">{{ u.role }}</span></td>
                   <td>{{ 'Yes' if u.verified else 'Pending' }}</td>
                   <td>
-                    <span class="badge {% if u.active %}badge-success{% else %}badge-danger{% endif %}">
+                    <span class="badge user-status-badge {% if u.active %}badge-success{% else %}badge-danger{% endif %}">
                       {{ 'Active' if u.active else 'Deactivated' }}
                     </span>
                   </td>
                   <td>
                     {% if u.id != current_user.id %}
-                      <form method="post" action="{{ url_for('admin.toggle_user', user_id=u.id) }}">
+                      <form method="post" action="{{ url_for('admin.toggle_user', user_id=u.id) }}" data-api-user-toggle="{{ u.id }}">
                         <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
                         <input type="hidden" name="active" value="{{ '0' if u.active else '1' }}">
                         <button type="submit" class="btn btn-sm {% if u.active %}btn-danger{% else %}btn-secondary{% endif %}">

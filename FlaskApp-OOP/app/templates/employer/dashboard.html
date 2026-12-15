@@ -60,7 +60,7 @@
                   </td>
                   <td>{{ job.location }} &middot; {{ job.type }}</td>
                   <td>
-                    <span class="badge {% if job.status=='open' %}badge-success{% else %}badge-neutral{% endif %}">{{ job.status|title }}</span>
+                    <span class="badge job-status-badge {% if job.status=='open' %}badge-success{% else %}badge-neutral{% endif %}">{{ job.status|title }}</span>
                   </td>
                   <td class="tabular">
                     <a href="{{ url_for('applications.employer_applicants', job_id=job.id) }}" class="btn btn-secondary btn-sm">
@@ -70,7 +70,7 @@
                   <td>
                     <div style="display:flex; flex-wrap:wrap; gap:0.35rem;">
                       <a href="{{ url_for('jobs.edit_job', job_id=job.id) }}" class="btn btn-secondary btn-sm">Edit</a>
-                      <form method="post" action="{{ url_for('jobs.change_status', job_id=job.id) }}">
+                      <form method="post" action="{{ url_for('jobs.change_status', job_id=job.id) }}" data-api-job-status="{{ job.id }}">
                         <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
                         <input type="hidden" name="status" value="{{ 'closed' if job.status=='open' else 'open' }}">
                         <button type="submit" class="btn btn-ghost btn-sm">{{ 'Close' if job.status=='open' else 'Reopen' }}</button>

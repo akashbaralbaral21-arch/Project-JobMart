@@ -43,7 +43,7 @@
                 <td class="tabular"><span class="badge badge-indigo">+{{ item.avg_score_gain }} pts avg</span></td>
                 <td>{{ item.sample_jobs|join(', ') }}</td>
                 <td>
-                  <form method="post" action="{{ url_for('profile.add_skill') }}">
+                  <form method="post" action="{{ url_for('profile.add_skill') }}" data-api-quick-skill>
                     <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
                     <input type="hidden" name="skill_name" value="{{ item.skill }}">
                     <input type="hidden" name="level" value="Beginner">

@@ -1,0 +1,12 @@
+{
+  "name": "jobmart-nepal-preview",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev_server.mjs",
+    "start": "node dev_server.mjs",
+    "build": "node --check dev_server.mjs && python3 -m compileall -q FlaskApp-OOP",
+    "lint": "node --check dev_server.mjs && python3 -m compileall -q FlaskApp-OOP"
+  }
+}
