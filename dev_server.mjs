@@ -5,7 +5,7 @@ import { execFile } from "node:child_process";
 
 const PORT = Number(process.env.PORT || 3000);
 const ROOT = process.cwd();
-const FLASK_DIR = path.join(ROOT, "FlaskApp-OOP");
+const FLASK_DIR = path.join(ROOT, "JobMart-Updated");
 const STATIC_DIR = path.join(FLASK_DIR, "app", "static");
 
 const MIME_TYPES = {
@@ -26,14 +26,18 @@ const STORY_MATRIX = [
     backend: [
       { file: "schema.sql", start: 7, end: 18, label: "MySQL users table" },
       { file: "app/routes/auth_routes.py", start: 172, end: 186, label: "POST /api/auth/register" },
-      { file: "app/controllers/auth_controller.py", start: 93, end: 136, label: "AuthController.register" },
+      { file: "app/controllers/auth_controller.py", start: 75, end: 119, label: "AuthController.register" },
+      { file: "app/validation.py", start: 67, end: 94, label: "Pure-Python registration validation" },
     ],
     design: [
       { file: "app/templates/auth/register.html", start: 1, end: 44, label: "Registration HTML template" },
       { file: "app/static/css/tokens.css", start: 1, end: 88, label: "Design tokens (neutrals, cobalt, semantic)" },
       { file: "app/static/css/styles.css", start: 295, end: 375, label: "Auth card, inputs & validation CSS" },
     ],
-    tdd: [{ file: "tests/integration/test_routes_and_stories.py", start: 81, end: 98, label: "test_story_01" }],
+    tdd: [
+      { file: "tests/unit/test_github_validation_and_models.py", start: 40, end: 72, label: "GitHub role & password unit tests" },
+      { file: "tests/integration/test_routes_and_stories.py", start: 81, end: 98, label: "test_story_01" },
+    ],
     frontend_state: [
       { file: "app/static/js/app.js", start: 236, end: 279, label: "Password toggle & inline validation JS" },
       { file: "app/static/js/app.js", start: 761, end: 782, label: "Submit loading state JS" },
@@ -51,7 +55,8 @@ const STORY_MATRIX = [
     backend: [
       { file: "schema.sql", start: 19, end: 30, label: "MySQL tokens table" },
       { file: "app/routes/auth_routes.py", start: 188, end: 191, label: "GET /api/auth/verify/<token>" },
-      { file: "app/controllers/auth_controller.py", start: 138, end: 147, label: "verify_email_token" },
+      { file: "app/controllers/auth_controller.py", start: 121, end: 130, label: "verify_email_token" },
+      { file: "app/services/mailer.py", start: 10, end: 42, label: "Mailer.send_or_log service" },
     ],
     design: [
       { file: "app/templates/auth/verify.html", start: 1, end: 23, label: "Verification result HTML" },
@@ -74,7 +79,7 @@ const STORY_MATRIX = [
     summary: "Correct details start a session; errors reveal nothing",
     backend: [
       { file: "app/routes/auth_routes.py", start: 166, end: 216, label: "/api/auth/session, login & logout" },
-      { file: "app/controllers/auth_controller.py", start: 149, end: 167, label: "AuthController.login" },
+      { file: "app/controllers/auth_controller.py", start: 132, end: 150, label: "AuthController.login" },
     ],
     design: [
       { file: "app/templates/auth/login.html", start: 1, end: 33, label: "Login HTML template" },
@@ -97,7 +102,7 @@ const STORY_MATRIX = [
     backend: [
       { file: "schema.sql", start: 19, end: 30, label: "tokens(purpose='reset')" },
       { file: "app/routes/auth_routes.py", start: 218, end: 231, label: "/api/auth/forgot-password & reset" },
-      { file: "app/controllers/auth_controller.py", start: 169, end: 201, label: "Reset token workflow" },
+      { file: "app/controllers/auth_controller.py", start: 152, end: 184, label: "Reset token workflow" },
     ],
     design: [
       { file: "app/templates/auth/forgot_password.html", start: 1, end: 28, label: "Forgot password HTML" },
@@ -119,8 +124,9 @@ const STORY_MATRIX = [
     title: "Role-Based Access",
     summary: "Each role reaches only its own pages",
     backend: [
-      { file: "app/controllers/auth_controller.py", start: 25, end: 60, label: "login_required & role_required" },
-      { file: "app/__init__.py", start: 50, end: 87, label: "CSRF & current_user loader" },
+      { file: "app/auth.py", start: 17, end: 56, label: "Role aliases & role_required" },
+      { file: "app/controllers/auth_controller.py", start: 24, end: 60, label: "login_required & role_required" },
+      { file: "app/__init__.py", start: 50, end: 104, label: "CSRF, user loader & register_routes" },
     ],
     design: [
       { file: "app/templates/errors/403.html", start: 1, end: 17, label: "403 Forbidden HTML" },
@@ -140,7 +146,7 @@ const STORY_MATRIX = [
     summary: "Old password checked before saving new one",
     backend: [
       { file: "app/routes/auth_routes.py", start: 233, end: 242, label: "POST /api/auth/change-password" },
-      { file: "app/controllers/auth_controller.py", start: 203, end: 220, label: "AuthController.change_password" },
+      { file: "app/controllers/auth_controller.py", start: 186, end: 204, label: "AuthController.change_password" },
     ],
     design: [
       { file: "app/templates/auth/change_password.html", start: 1, end: 25, label: "Change password HTML" },
@@ -220,7 +226,7 @@ const STORY_MATRIX = [
     backend: [
       { file: "schema.sql", start: 84, end: 111, label: "jobs & job_skills tables" },
       { file: "app/routes/job_routes.py", start: 263, end: 269, label: "POST /api/employer/jobs" },
-      { file: "app/models/job_model.py", start: 55, end: 91, label: "JobModel.create_job" },
+      { file: "app/models/job_model.py", start: 58, end: 94, label: "JobModel.create_job" },
     ],
     design: [
       { file: "app/templates/employer/job_form.html", start: 1, end: 98, label: "Job posting form HTML" },
@@ -239,7 +245,7 @@ const STORY_MATRIX = [
     summary: "Owner edits, closes or deletes own jobs",
     backend: [
       { file: "app/routes/job_routes.py", start: 272, end: 293, label: "PUT/DELETE/PATCH /api/employer/jobs/<id>" },
-      { file: "app/models/job_model.py", start: 93, end: 147, label: "update_job / set_job_status / delete_job" },
+      { file: "app/models/job_model.py", start: 96, end: 150, label: "update_job / set_job_status / delete_job" },
     ],
     design: [
       { file: "app/templates/employer/dashboard.html", start: 31, end: 102, label: "Employer postings table HTML" },
@@ -262,7 +268,7 @@ const STORY_MATRIX = [
     summary: "Open jobs listed with detail page",
     backend: [
       { file: "app/routes/job_routes.py", start: 219, end: 236, label: "GET /api/jobs & /api/jobs/<id>" },
-      { file: "app/models/job_model.py", start: 149, end: 164, label: "JobModel.get_job_by_id" },
+      { file: "app/models/job_model.py", start: 152, end: 167, label: "JobModel.get_job_by_id" },
     ],
     design: [
       { file: "app/templates/jobs/list.html", start: 74, end: 133, label: "Open jobs list HTML" },
@@ -357,7 +363,7 @@ const STORY_MATRIX = [
     title: "Keyword Search",
     summary: "Title, skill and company search",
     backend: [
-      { file: "app/models/job_model.py", start: 193, end: 235, label: "JobModel.search_jobs keyword SQL" },
+      { file: "app/models/job_model.py", start: 196, end: 238, label: "JobModel.search_jobs keyword SQL" },
       { file: "app/routes/job_routes.py", start: 219, end: 229, label: "GET /api/jobs?q=" },
     ],
     design: [
@@ -375,7 +381,7 @@ const STORY_MATRIX = [
     id: 18,
     title: "Filters",
     summary: "Location, type and experience combine",
-    backend: [{ file: "app/models/job_model.py", start: 213, end: 245, label: "Combined parameterized WHERE" }],
+    backend: [{ file: "app/models/job_model.py", start: 216, end: 248, label: "Combined parameterized WHERE" }],
     design: [
       { file: "app/templates/jobs/list.html", start: 31, end: 72, label: "Multi-filter form bar HTML" },
       { file: "app/static/css/styles.css", start: 300, end: 375, label: "2-column filter grid & select CSS" },
@@ -391,7 +397,7 @@ const STORY_MATRIX = [
     id: 19,
     title: "Sort and Pagination",
     summary: "Order and page keep filters",
-    backend: [{ file: "app/models/job_model.py", start: 236, end: 271, label: "ORDER BY + LIMIT/OFFSET" }],
+    backend: [{ file: "app/models/job_model.py", start: 239, end: 274, label: "ORDER BY + LIMIT/OFFSET" }],
     design: [
       { file: "app/templates/jobs/list.html", start: 134, end: 150, label: "Sort & pagination HTML" },
       { file: "app/static/css/styles.css", start: 1032, end: 1039, label: "Pagination bar CSS" },
@@ -698,7 +704,7 @@ function runUnitTests() {
   return new Promise((resolve) => {
     execFile(
       "python3",
-      ["-m", "unittest", "discover", "-s", "FlaskApp-OOP/tests/unit", "-v"],
+      ["-m", "unittest", "discover", "-s", "JobMart-Updated/tests/unit", "-v"],
       { cwd: ROOT, timeout: 15_000 },
       (err, stdout, stderr) => {
         resolve({
@@ -758,7 +764,7 @@ function renderHtml() {
         <div style="display:flex; flex-direction:column; justify-content:center;">
           <h1 class="hero-title">Explainable two-way career matching for Nepal tech roles.</h1>
           <p class="hero-subtitle">
-            Complete OOP Python Flask and MySQL codebase in <code>FlaskApp-OOP/</code>. Inspect every user story across Backend, Design (HTML, tokens.css &amp; styles.css), TDD, Frontend State (app.js), and BDD, or test the Python match engine live.
+            Clean separate project folder in <code>JobMart-Updated/</code> (original <code>FlaskApp-OOP/</code> kept untouched as backup). Merges the GitHub OOP Flask + MySQL repo with all 30 user stories across 5 engineering layers.
           </p>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
             <a href="#story-code-explorer" class="btn btn-primary">Explore 30 user stories</a>
@@ -867,8 +873,8 @@ function renderHtml() {
       <section id="folder-explorer" class="card">
         <div class="card-header">
           <div>
-            <h2 style="margin:0;">FlaskApp-OOP/ Folder Structure &amp; Source Viewer</h2>
-            <p class="form-hint" style="margin:4px 0 0;">Click any file in the tree to inspect its full source code.</p>
+            <h2 style="margin:0;">JobMart-Updated/ Full File Structure &amp; Source Viewer</h2>
+            <p class="form-hint" style="margin:4px 0 0;">Click any file in the tree to inspect where each module lives. Original <code>FlaskApp-OOP/</code> backup is untouched.</p>
           </div>
           <button id="copy-full-file-btn" type="button" class="btn btn-secondary btn-sm">Copy file</button>
         </div>
@@ -887,11 +893,69 @@ function renderHtml() {
         </div>
       </section>
 
+      <section id="cleanup-guide" class="card">
+        <div class="card-header">
+          <div>
+            <h2 style="margin:0;">GitHub Cleanup Guide: What to Remove vs. What to Keep</h2>
+            <p class="form-hint" style="margin:4px 0 0;">Redundant, duplicate, and syntax-broken files from <code>AI_40A_Group_5_Job-Marketplace</code> consolidated cleanly into <code>JobMart-Updated/</code>.</p>
+          </div>
+          <span class="badge badge-info">Clean OOP layout</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Remove from old GitHub repo</th>
+                <th>Reason</th>
+                <th>Clean file / folder kept in JobMart-Updated/</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>README (1).md</code></td>
+                <td>Duplicate renamed documentation file</td>
+                <td><code>README.md</code></td>
+              </tr>
+              <tr>
+                <td><code>app/application_rules.py</code>, <code>app/applications_feature.py</code>, <code>app/job_filters.py</code></td>
+                <td>Unmounted root scripts with static mock list</td>
+                <td><code>app/validation.py</code>, <code>app/models/job_model.py</code>, <code>app/models/application_model.py</code></td>
+              </tr>
+              <tr>
+                <td><code>app/controllers/application.py</code>, <code>applicationcontrollers.py</code>, <code>applicant_controller.py</code>, <code>cv_controller.py</code>, <code>search_controller.py</code>, <code>candidate_controller.py</code>, <code>company_controller.py</code></td>
+                <td>Duplicate teammate controller files</td>
+                <td><code>app/controllers/{base,auth,profile,job,application,matching,admin}_controller.py</code></td>
+              </tr>
+              <tr>
+                <td><code>app/routes/auth/</code>, <code>applicant_routes.py</code>, <code>candidate_profile.py</code>, <code>company.py</code>, <code>company_profile.py</code>, <code>cv_routes.py</code>, <code>dashboard.py</code>, <code>filter_routes.py</code>, <code>search_routes.py</code></td>
+                <td>Broken/duplicate route aliases &amp; unmounted blueprints</td>
+                <td><code>app/routes/__init__.py</code> (<code>register_routes</code>) + 6 OOP Router files</td>
+              </tr>
+              <tr>
+                <td><code>app/static/auth/</code>, <code>landing/</code>, <code>seeker/</code>, <code>company/</code>, <code>applications/</code>, <code>application_status/</code>, <code>css/cv.css</code>, <code>css/search.css</code>, <code>js/*.js</code>, <code>style.css</code></td>
+                <td>Conflicting per-feature CSS/JS clutter</td>
+                <td><code>app/static/css/tokens.css</code>, <code>styles.css</code>, <code>app/static/js/app.js</code></td>
+              </tr>
+              <tr>
+                <td><code>app/templates/upload.html</code>, <code>upload-cv.html</code>, <code>cv/</code>, <code>search/</code>, <code>applications/</code>, <code>application_status/</code>, <code>browse_jobs.html</code>, <code>dashboard.html</code>, <code>skills.html</code></td>
+                <td>Duplicate teammate HTML templates</td>
+                <td><code>app/templates/{admin,auth,employer,errors,jobs,macros,seeker}/</code></td>
+              </tr>
+              <tr>
+                <td><code>app/tests/</code>, <code>app/features/</code>, <code>app/pytest.ini</code>, <code>tests/applications/</code>, <code>tests/bdd/</code></td>
+                <td>Fragmented duplicate test &amp; BDD folders</td>
+                <td><code>tests/{unit,integration}/</code> and <code>features/</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <section id="matching-sandbox" class="card">
         <div class="card-header">
           <div>
             <h2 style="margin:0;">Live Python 5-Dimension Matching Sandbox</h2>
-            <p class="form-hint" style="margin:4px 0 0;">Executes <code>FlaskApp-OOP/app/matching/explain.py</code> directly with Python 3.11.</p>
+            <p class="form-hint" style="margin:4px 0 0;">Executes <code>JobMart-Updated/app/matching/explain.py</code> directly with Python 3.11.</p>
           </div>
           <div id="score-ring-wrap" class="match-widget"></div>
         </div>
@@ -938,7 +1002,7 @@ function renderHtml() {
         <div class="card-header">
           <div>
             <h2 style="margin:0;">TDD Unit Suite Verification</h2>
-            <p class="form-hint" style="margin:4px 0 0;">Executes <code>python3 -m unittest discover -s FlaskApp-OOP/tests/unit -v</code>.</p>
+            <p class="form-hint" style="margin:4px 0 0;">Executes <code>python3 -m unittest discover -s JobMart-Updated/tests/unit -v</code>.</p>
           </div>
           <button id="run-tests-btn" type="button" class="btn btn-primary btn-sm">Run Python unit tests</button>
         </div>
@@ -1013,7 +1077,7 @@ function renderHtml() {
               return (
                 "<div class='code-panel'>" +
                 "<div class='code-panel-head'>" +
-                "<span><span class='badge badge-indigo' style='margin-right:6px;'>" + ext + "</span><strong>" + esc(ref.label) + "</strong> &middot; <code>FlaskApp-OOP/" + esc(ref.file) + "</code> <span class='tabular'>(L" + data.start + "–L" + data.end + ")</span></span>" +
+                "<span><span class='badge badge-indigo' style='margin-right:6px;'>" + ext + "</span><strong>" + esc(ref.label) + "</strong> &middot; <code>JobMart-Updated/" + esc(ref.file) + "</code> <span class='tabular'>(L" + data.start + "–L" + data.end + ")</span></span>" +
                 "<div style='display:flex; gap:6px;'>" +
                 "<button type='button' class='btn btn-secondary btn-sm copy-snippet-btn'>Copy</button>" +
                 "<button type='button' class='btn btn-ghost btn-sm open-full-file' data-file='" + esc(ref.file) + "'>Open file</button>" +
@@ -1096,7 +1160,7 @@ function renderHtml() {
             stateBox.hidden = true;
             codeBox.hidden = false;
             currentFullText = data.content || "";
-            document.getElementById("viewer-filename").textContent = "FlaskApp-OOP/" + data.path;
+            document.getElementById("viewer-filename").textContent = "JobMart-Updated/" + data.path;
             document.getElementById("viewer-lines").textContent = data.totalLines + " lines";
             codeBox.textContent = currentFullText;
             document.querySelectorAll(".tree-file-btn").forEach(b => {
@@ -1130,7 +1194,7 @@ function renderHtml() {
 
         fetch("/api/preview/tree").then(r => r.json()).then(tree => {
           const box = document.getElementById("tree-container");
-          box.innerHTML = "<div class='sidebar-title'>FlaskApp-OOP/</div>" + renderTreeNodes(tree, 0);
+          box.innerHTML = "<div class='sidebar-title'>JobMart-Updated/</div>" + renderTreeNodes(tree, 0);
           box.querySelectorAll(".tree-file-btn").forEach(btn => {
             btn.addEventListener("click", () => openFullFile(btn.getAttribute("data-file")));
           });

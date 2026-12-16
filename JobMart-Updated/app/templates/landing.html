@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}{{ app_name }} — {{ app_tagline }}{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-split">
+    <div style="display:flex; flex-direction:column; justify-content:center;">
+      <h1 class="hero-title">Transparent matching for early-career CS and AI talent in Nepal.</h1>
+      <p class="hero-subtitle">
+        Find relevant engineering roles and apply in under a minute. Every match score breaks down exact, semantic, and ESCO/O*NET skill coverage alongside experience, education, location, and preferences.
+      </p>
+
+      <form class="hero-search" method="get" action="{{ url_for('jobs.list_jobs') }}">
+        <div>
+          <label for="hero-q" class="sr-only">Job title, skill, or company</label>
+          <input id="hero-q" name="q" type="search" class="form-control" placeholder="Search role, skill (e.g. Python, React), or company...">
+        </div>
+        <div>
+          <label for="hero-loc" class="sr-only">Location</label>
+          <select id="hero-loc" name="location" class="form-select">
+            <option value="">All Nepal locations</option>
+            {% for loc in locations %}
+              <option value="{{ loc }}">{{ loc }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-accent">Search jobs</button>
+      </form>
+    </div>
+
+    <div class="signature-matrix" aria-label="Explainable 5-dimension scoring model">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px;">
+        <div>
+          <div style="font-size:var(--text-xs); color:var(--text-muted); font-weight:600;">Signature scoring breakdown</div>
+          <h2 style="margin:4px 0 0; font-size:var(--text-lg);">Five weighted dimensions</h2>
+        </div>
+        <span class="badge badge-success tabular">0–100 scale</span>
+      </div>
+
+      <div style="display:grid; gap:12px;">
+        <div class="matrix-row">
+          <span>Skills match</span>
+          <div class="dim-track"><div class="dim-fill" style="width:100%;"></div></div>
+          <span class="tabular" style="font-weight:600;">40 pts</span>
+        </div>
+        <div class="matrix-row">
+          <span>Experience</span>
+          <div class="dim-track"><div class="dim-fill" style="width:50%;"></div></div>
+          <span class="tabular" style="font-weight:600;">20 pts</span>
+        </div>
+        <div class="matrix-row">
+          <span>Education</span>
+          <div class="dim-track"><div class="dim-fill" style="width:37.5%;"></div></div>
+          <span class="tabular" style="font-weight:600;">15 pts</span>
+        </div>
+        <div class="matrix-row">
+          <span>Location</span>
+          <div class="dim-track"><div class="dim-fill" style="width:37.5%;"></div></div>
+          <span class="tabular" style="font-weight:600;">15 pts</span>
+        </div>
+        <div class="matrix-row">
+          <span>Preferences</span>
+          <div class="dim-track"><div class="dim-fill" style="width:25%;"></div></div>
+          <span class="tabular" style="font-weight:600;">10 pts</span>
+        </div>
+      </div>
+
+      <div class="meta-inline" style="font-size:var(--text-xs);">
+        <span class="badge badge-success">Matched</span>
+        <span class="badge badge-warning">Partial credit</span>
+        <span class="badge badge-danger">Missing skill guidance</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-bottom:0;">
+  <div class="container">
+    <div class="kpi-strip">
+      <div class="kpi-cell">
+        <div class="kpi-value">5 dimensions</div>
+        <div class="kpi-label">Weighted rules &amp; transparent point reasons</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-value">3 scoring modes</div>
+        <div class="kpi-label">Rules baseline, MiniLM semantic, ESCO/O*NET hybrid</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-value">Two-way fit</div>
+        <div class="kpi-label">Candidate guidance &amp; ranked applicant shortlists</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-value">Precision@K</div>
+        <div class="kpi-label">Repeatable NDCG@K ablation on team CSV pairs</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="card-header">
+      <div>
+        <h2 style="margin:0;">Featured open roles</h2>
+        <p style="margin:4px 0 0; color:var(--text-secondary);">Live positions published by verified employers in Nepal.</p>
+      </div>
+      <a href="{{ url_for('jobs.list_jobs') }}" class="btn btn-secondary">Browse all roles</a>
+    </div>
+
+    {% if featured_jobs %}
+      <div class="job-feed-list">
+        {% for job in featured_jobs %}
+          <article class="job-feed-row">
+            <div style="min-width:0; flex:1 1 320px;">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                <h3 style="margin:0; font-size:var(--text-lg);">
+                  <a href="{{ url_for('jobs.job_detail', job_id=job.id) }}">{{ job.title }}</a>
+                </h3>
+                <span class="badge badge-success">{{ job.status|title }}</span>
+              </div>
+              <div class="meta-inline" style="margin-top:4px;">
+                <strong style="color:var(--text);">{{ job.company_name }}</strong> &middot;
+                <span>{{ job.location }}</span> &middot;
+                <span>{{ job.type }}</span> &middot;
+                <span class="tabular">{{ job.min_experience }}+ yrs exp</span> &middot;
+                <span class="tabular">{{ job.salary }}</span>
+              </div>
+              {% if job.skills %}
+                <div class="meta-inline" style="margin-top:8px; font-size:var(--text-xs); color:var(--text-muted);">
+                  {% for s in job.skills[:5] %}
+                    <span>{{ s.name }}</span>{% if not loop.last %} &middot; {% endif %}
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+            <div>
+              <a href="{{ url_for('jobs.job_detail', job_id=job.id) }}" class="btn btn-secondary btn-sm">View role</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <p style="margin:0 0 12px;">No open roles have been published yet.</p>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Create an account</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
