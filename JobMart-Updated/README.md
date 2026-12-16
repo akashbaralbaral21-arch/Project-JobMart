@@ -28,6 +28,7 @@ This separate **`JobMart-Updated/`** folder is a clean, unified rebuild combinin
 JobMart-Updated/
 ├── .env.example
 ├── .gitignore
+├── CODE_MAP_AND_STORY_GUIDE.md
 ├── README.md
 ├── config.py
 ├── requirements.txt
